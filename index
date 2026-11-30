@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuoSudoku — Watchparty Sudoku & Voice Chat</title>
+  <title>WalFi Grid — Waleed &amp; Musfi Watchparty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,34 +17,52 @@
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            bgMain: '#121418',
-            bgPanel: '#191c22',
-            bgCell: '#20242c',
-            borderSubtle: '#2d323e',
-            textPrimary: '#e6e8ed',
-            textMuted: '#8b92a5',
-            accentSelf: '#5eead4',
-            accentFriend: '#c084fc',
-            accentNotes: '#fbbf24',
-            accentError: '#f87171',
+            bgMain: 'rgb(var(--bg-main-rgb) / <alpha-value>)',
+            bgPanel: 'rgb(var(--bg-panel-rgb) / <alpha-value>)',
+            bgCell: 'rgb(var(--bg-cell-rgb) / <alpha-value>)',
+            borderSubtle: 'rgb(var(--border-subtle-rgb) / <alpha-value>)',
+            textPrimary: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+            textMuted: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
+            accentSelf: 'rgb(var(--accent-self-rgb) / <alpha-value>)',
+            accentFriend: 'rgb(var(--accent-friend-rgb) / <alpha-value>)',
+            accentNotes: 'rgb(var(--accent-notes-rgb) / <alpha-value>)',
+            accentError: 'rgb(var(--accent-error-rgb) / <alpha-value>)',
           },
         },
       },
     };
   </script>
   <style>
+    :root {
+      /* Default: Dusk Slate */
+      --bg-main-rgb: 18 20 24;
+      --bg-panel-rgb: 25 28 34;
+      --bg-cell-rgb: 32 36 44;
+      --border-subtle-rgb: 45 50 62;
+      --border-strong-rgb: 74 83 102;
+      --text-primary-rgb: 230 232 237;
+      --text-muted-rgb: 139 146 165;
+      --accent-self-rgb: 94 234 212;
+      --accent-friend-rgb: 192 132 252;
+      --accent-notes-rgb: 251 191 36;
+      --accent-error-rgb: 248 113 113;
+      --board-radius: 12px;
+      --board-glow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #121418;
-      color: #e6e8ed;
+      background-color: rgb(var(--bg-main-rgb));
+      color: rgb(var(--text-primary-rgb));
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .tabular-nums {
@@ -57,26 +75,26 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #191c22;
+      background: rgb(var(--bg-panel-rgb));
     }
     ::-webkit-scrollbar-thumb {
-      background: #2d323e;
+      background: rgb(var(--border-subtle-rgb));
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3d4454;
+      background: rgb(var(--border-strong-rgb));
     }
 
     /* Sudoku 9x9 Responsive Square Grid */
     .sudoku-board-wrapper {
-      width: min(86vw, 51vh, 500px);
-      height: min(86vw, 51vh, 500px);
+      width: min(86vw, 50vh, 500px);
+      height: min(86vw, 50vh, 500px);
     }
 
     @media (min-width: 1024px) {
       .sudoku-board-wrapper {
-        width: min(56vw, 62vh, 520px);
-        height: min(56vw, 62vh, 520px);
+        width: min(56vw, 61vh, 520px);
+        height: min(56vw, 61vh, 520px);
       }
     }
 
@@ -86,32 +104,43 @@
       grid-template-rows: repeat(9, 1fr);
       width: 100%;
       height: 100%;
-      background-color: #2d323e;
-      border: 2px solid #454d5e;
-      border-radius: 12px;
+      background-color: rgb(var(--border-subtle-rgb));
+      border: 2px solid rgb(var(--border-strong-rgb));
+      border-radius: var(--board-radius);
       overflow: hidden;
-      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--board-glow);
       user-select: none;
+      transition: border-radius 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .sudoku-grid.tile-mode {
+      gap: 2px;
+      padding: 3px;
+      background-color: rgb(var(--bg-panel-rgb));
+    }
+
+    .sudoku-grid.tile-mode .sudoku-cell {
+      border-radius: 6px;
     }
 
     .sudoku-cell {
       position: relative;
-      background-color: #20242c;
-      border-right: 1px solid #2b303c;
-      border-bottom: 1px solid #2b303c;
+      background-color: rgb(var(--bg-cell-rgb));
+      border-right: 1px solid rgb(var(--border-subtle-rgb) / 0.85);
+      border-bottom: 1px solid rgb(var(--border-subtle-rgb) / 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.12s ease, transform 0.08s ease;
+      transition: background-color 0.14s ease, transform 0.08s ease;
     }
 
     /* Thick 3x3 Subgrid Borders */
     .sudoku-cell.border-right-thick {
-      border-right: 2px solid #4a5366;
+      border-right: 2px solid rgb(var(--border-strong-rgb));
     }
     .sudoku-cell.border-bottom-thick {
-      border-bottom: 2px solid #4a5366;
+      border-bottom: 2px solid rgb(var(--border-strong-rgb));
     }
     .sudoku-cell.no-border-right {
       border-right: none;
@@ -122,29 +151,29 @@
 
     /* Highlight States */
     .sudoku-cell.peer-highlight {
-      background-color: rgba(94, 234, 212, 0.06);
+      background-color: rgb(var(--accent-self-rgb) / 0.07);
     }
     .sudoku-cell.same-number {
-      background-color: rgba(94, 234, 212, 0.15);
+      background-color: rgb(var(--accent-self-rgb) / 0.16);
     }
     .sudoku-cell.selected-self {
-      background-color: rgba(94, 234, 212, 0.24) !important;
-      box-shadow: inset 0 0 0 2px #5eead4;
+      background-color: rgb(var(--accent-self-rgb) / 0.24) !important;
+      box-shadow: inset 0 0 0 2px rgb(var(--accent-self-rgb));
       z-index: 2;
     }
     .sudoku-cell.error-cell {
-      background-color: rgba(248, 113, 113, 0.16) !important;
+      background-color: rgb(var(--accent-error-rgb) / 0.16) !important;
     }
 
     /* Friend Cursor Indicator (Co-op mode) */
     .friend-cursor-ring {
       position: absolute;
       inset: 2px;
-      border: 2px solid #c084fc;
+      border: 2px solid rgb(var(--accent-friend-rgb));
       border-radius: 6px;
       pointer-events: none;
       z-index: 3;
-      box-shadow: 0 0 10px rgba(192, 132, 252, 0.35);
+      box-shadow: 0 0 10px rgb(var(--accent-friend-rgb) / 0.35);
       transition: all 0.15s ease;
     }
 
@@ -152,8 +181,8 @@
       position: absolute;
       top: -1px;
       right: -1px;
-      background-color: #c084fc;
-      color: #121418;
+      background-color: rgb(var(--accent-friend-rgb));
+      color: rgb(var(--bg-main-rgb));
       font-size: 8px;
       font-weight: 700;
       line-height: 1;
@@ -181,18 +210,18 @@
       justify-content: center;
       font-size: clamp(8px, 1.35vw, 11px);
       font-weight: 600;
-      color: #fbbf24;
+      color: rgb(var(--accent-notes-rgb));
       line-height: 1;
     }
 
     /* Speaking Glow Animation */
     .speaking-self {
-      box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.55), 0 0 16px rgba(94, 234, 212, 0.35);
-      border-color: #5eead4 !important;
+      box-shadow: 0 0 0 3px rgb(var(--accent-self-rgb) / 0.55), 0 0 16px rgb(var(--accent-self-rgb) / 0.35);
+      border-color: rgb(var(--accent-self-rgb)) !important;
     }
     .speaking-friend {
-      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.55), 0 0 16px rgba(192, 132, 252, 0.35);
-      border-color: #c084fc !important;
+      box-shadow: 0 0 0 3px rgb(var(--accent-friend-rgb) / 0.55), 0 0 16px rgb(var(--accent-friend-rgb) / 0.35);
+      border-color: rgb(var(--accent-friend-rgb)) !important;
     }
 
     /* Floating Emoji Animation */
@@ -272,20 +301,23 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-textPrimary">DuoSudoku</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-textPrimary">WalFi Grid</h1>
+            <button id="identitySwitchBtn" title="Click to switch between Waleed and Musfi" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-accentSelf/10 border border-accentSelf/30 text-accentSelf hover:bg-accentSelf/20 transition cursor-pointer">
+              Waleed 🇩🇪
+            </button>
             <button id="roomCodePill" title="Click to join a different room code" class="text-xs font-mono px-2 py-0.5 rounded-md bg-bgPanel border border-borderSubtle text-textMuted hover:text-textPrimary hover:border-accentSelf/50 transition cursor-pointer">
               #------
             </button>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="statusText" class="text-xs text-textMuted">Solo · Waiting for Friend</span>
+            <span id="statusText" class="text-xs text-textMuted">Solo · Waiting for Musfi</span>
           </div>
         </div>
       </div>
 
-      <!-- Mode (Together vs Against), Difficulty, New Game, Timer & Mistakes -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Mode (Together vs Against), Difficulty, New Game, Theme, Memory Board & Stats -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <!-- Play Mode Selector: Together (Co-op) vs Against (Race) -->
         <div class="flex items-center bg-bgPanel border border-borderSubtle rounded-xl p-1" title="Choose Co-op Together or Head-to-Head Race">
           <button data-mode="coop" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">
@@ -298,26 +330,39 @@
 
         <!-- Difficulty Selector -->
         <div class="flex items-center bg-bgPanel border border-borderSubtle rounded-xl p-1">
-          <button data-diff="easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
-          <button data-diff="medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
-          <button data-diff="hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
+          <button data-diff="easy" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
+          <button data-diff="medium" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
+          <button data-diff="hard" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
         </div>
 
-        <button id="newGameBtn" class="px-3 py-1.5 rounded-xl bg-bgPanel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1.5 cursor-pointer active:scale-95">
+        <button id="newGameBtn" class="px-2.5 py-1.5 rounded-xl bg-bgPanel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1 cursor-pointer active:scale-95">
           <svg class="w-3.5 h-3.5 text-accentSelf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span>New</span>
         </button>
 
+        <!-- Customize Black Theme & Visuals Button -->
+        <button id="openThemeModalBtn" title="Customize Black Theme & Visuals" class="px-2.5 py-1.5 rounded-xl bg-bgPanel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1.5 cursor-pointer active:scale-95">
+          <span class="w-2.5 h-2.5 rounded-full bg-accentSelf inline-block"></span>
+          <span>Theme</span>
+        </button>
+
+        <!-- Shared Memory Board Button -->
+        <button id="openMemoryModalBtn" title="Waleed & Musfi Shared Memory Board" class="px-2.5 py-1.5 rounded-xl bg-bgPanel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1.5 cursor-pointer active:scale-95">
+          <span class="text-accentFriend">✦</span>
+          <span>Memories</span>
+          <span id="memoryCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-accentFriend/20 text-accentFriend font-bold tabular-nums">0</span>
+        </button>
+
         <!-- Stats Pill -->
-        <div class="flex items-center gap-2.5 bg-bgPanel border border-borderSubtle px-3 py-1.5 rounded-xl text-xs tabular-nums">
+        <div class="flex items-center gap-2 bg-bgPanel border border-borderSubtle px-2.5 py-1.5 rounded-xl text-xs tabular-nums">
           <div class="flex items-center gap-1 text-textMuted" title="Mistakes made">
-            <span>Mistakes:</span>
+            <span>Err:</span>
             <span id="mistakesCount" class="font-semibold text-textPrimary">0</span>
           </div>
           <div class="w-px h-3.5 bg-borderSubtle"></div>
-          <div class="flex items-center gap-1.5 text-textPrimary font-semibold">
+          <div class="flex items-center gap-1 text-textPrimary font-semibold">
             <svg class="w-3.5 h-3.5 text-textMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" />
               <polyline points="12 7 12 12 15 15" />
@@ -331,9 +376,9 @@
     <!-- Live Race Progress Banner (Shown only in "Against" mode) -->
     <div id="raceProgressBar" class="hidden w-full max-w-xl mx-auto bg-bgPanel border border-borderSubtle rounded-xl px-3.5 py-2 my-1 flex flex-col gap-1.5">
       <div class="flex items-center justify-between text-[11px] font-medium">
-        <span class="text-accentSelf">You: <strong id="selfRacePct" class="tabular-nums">0%</strong></span>
-        <span class="text-textMuted uppercase tracking-wider text-[10px]">Head-to-Head Race</span>
-        <span class="text-accentFriend">Friend: <strong id="friendRacePct" class="tabular-nums">0%</strong></span>
+        <span class="text-accentSelf"><span id="selfRaceName">Waleed</span>: <strong id="selfRacePct" class="tabular-nums">0%</strong></span>
+        <span class="text-textMuted uppercase tracking-wider text-[10px]">Waleed vs Musfi</span>
+        <span class="text-accentFriend"><span id="friendRaceName">Musfi</span>: <strong id="friendRacePct" class="tabular-nums">0%</strong></span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div class="h-1.5 w-full bg-bgCell rounded-full overflow-hidden">
@@ -368,9 +413,14 @@
               <div id="winMistakesLabel" class="text-lg font-bold text-textPrimary">0</div>
             </div>
           </div>
-          <button id="playAgainBtn" class="px-6 py-2.5 rounded-xl bg-accentSelf text-bgMain font-semibold text-sm hover:opacity-90 transition cursor-pointer shadow-lg shadow-accentSelf/20">
-            Play Another Board
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="saveWinMemoryBtn" class="px-4 py-2.5 rounded-xl bg-accentFriend/20 border border-accentFriend/40 text-accentFriend font-semibold text-sm hover:bg-accentFriend/30 transition cursor-pointer">
+              ✦ Save to Memory Board
+            </button>
+            <button id="playAgainBtn" class="px-6 py-2.5 rounded-xl bg-accentSelf text-bgMain font-semibold text-sm hover:opacity-90 transition cursor-pointer shadow-lg shadow-accentSelf/20">
+              Play Another Board
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -438,24 +488,30 @@
 
       <!-- Two Player Voice Presence Cards -->
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- You Card -->
+        <!-- Self Card -->
         <div id="selfVoiceCard" class="bg-bgCell border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-all duration-150">
-          <div class="w-9 h-9 rounded-full bg-accentSelf/20 border border-accentSelf/40 flex items-center justify-center text-accentSelf font-bold text-sm shrink-0">
-            You
+          <div id="selfVoiceAvatar" class="w-9 h-9 rounded-full bg-accentSelf/20 border border-accentSelf/40 flex items-center justify-center text-accentSelf font-bold text-sm shrink-0">
+            W
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold text-textPrimary truncate">You</div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="selfVoiceName" class="text-xs font-semibold text-textPrimary truncate">Waleed</span>
+              <span id="selfClockBadge" class="text-[10px] text-textMuted tabular-nums shrink-0">🇩🇪 --:--</span>
+            </div>
             <div id="selfVoiceStatus" class="text-[11px] text-textMuted truncate">Mic Off</div>
           </div>
         </div>
 
-        <!-- Friend Card -->
+        <!-- Partner Card -->
         <div id="friendVoiceCard" class="bg-bgCell border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-all duration-150 opacity-65">
-          <div class="w-9 h-9 rounded-full bg-accentFriend/20 border border-accentFriend/40 flex items-center justify-center text-accentFriend font-bold text-sm shrink-0">
-            F
+          <div id="friendVoiceAvatar" class="w-9 h-9 rounded-full bg-accentFriend/20 border border-accentFriend/40 flex items-center justify-center text-accentFriend font-bold text-sm shrink-0">
+            M
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold text-textPrimary truncate">Friend</div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="friendVoiceName" class="text-xs font-semibold text-textPrimary truncate">Musfi</span>
+              <span id="friendClockBadge" class="text-[10px] text-textMuted tabular-nums shrink-0">🇵🇰 --:--</span>
+            </div>
             <div id="friendVoiceStatus" class="text-[11px] text-textMuted truncate">Not connected</div>
           </div>
         </div>
@@ -480,7 +536,7 @@
 
       <!-- Mobile Autoplay Safeguard Banner (Shown only if browser blocks incoming voice) -->
       <button id="unlockAudioBtn" class="hidden w-full py-2 px-3 rounded-xl bg-accentFriend/20 hover:bg-accentFriend/30 border border-accentFriend/50 text-accentFriend text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer animate-pulse">
-        <span>🔊 Tap to Hear Friend's Voice</span>
+        <span id="unlockAudioLabel">🔊 Tap to Hear Musfi's Voice</span>
       </button>
     </div>
 
@@ -488,9 +544,9 @@
     <div class="flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
       <!-- Chat Header -->
       <div class="px-4 py-2 border-b border-borderSubtle/60 flex items-center justify-between text-[11px] text-textMuted uppercase tracking-wider font-semibold">
-        <span>Room Chat</span>
-        <span id="typingIndicator" class="text-[10px] font-medium normal-case text-accentFriend hidden">Friend is typing...</span>
-        <span id="chatSecurityLabel" class="text-[10px] font-normal normal-case text-textMuted">Direct P2P · No Logs</span>
+        <span>Waleed × Musfi Chat</span>
+        <span id="typingIndicator" class="text-[10px] font-medium normal-case text-accentFriend hidden">Musfi is typing...</span>
+        <span id="chatSecurityLabel" class="text-[10px] font-normal normal-case text-textMuted">Direct P2P · Private</span>
       </div>
 
       <!-- Scrollable Messages Area -->
@@ -516,7 +572,7 @@
           id="chatInput"
           type="text"
           maxlength="300"
-          placeholder="Message your friend..."
+          placeholder="Message Musfi..."
           autocomplete="off"
           class="flex-1 bg-bgCell border border-borderSubtle focus:border-accentSelf/60 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-textPrimary placeholder-textMuted transition"
         />
@@ -532,10 +588,10 @@
   <!-- ========================================================= -->
   <!-- MANUAL JOIN ROOM MODAL (Fallback Popover)                 -->
   <!-- ========================================================= -->
-  <div id="joinModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="joinModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-bgPanel border border-borderSubtle rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-textPrimary">Join Friend's Room</h3>
+        <h3 class="text-base font-bold text-textPrimary">Join Room</h3>
         <button id="closeJoinModalBtn" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -543,7 +599,7 @@
         </button>
       </div>
       <p class="text-xs text-textMuted mb-4 leading-relaxed">
-        Paste your friend's invite link or type their 6-character room code below to join their board and voice chat.
+        Paste the invite link or type the 6-character room code below to connect Waleed &amp; Musfi's board and voice chat.
       </p>
       <form id="joinRoomForm" class="flex flex-col gap-3">
         <input
@@ -561,6 +617,138 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- VISUAL CUSTOMIZATION MENU (Black Theme Variants & Glow)   -->
+  <!-- ========================================================= -->
+  <div id="themeModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-bgPanel border border-borderSubtle rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-base font-bold text-textPrimary">Customize Visuals</h3>
+        <button id="closeThemeModalBtn" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-textMuted mb-4">
+        Pick your favorite eye-soothing black shade &amp; accent vibe. Saved automatically for you.
+      </p>
+
+      <!-- 1. Black Theme Variants -->
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-textMuted mb-2">Black &amp; Dark Shades</div>
+        <div id="themePresetList" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+      <!-- 2. Favorite Highlight Color -->
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-textMuted mb-2">Your Highlight Color</div>
+        <div id="accentPresetList" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- 3. Board Grid Style & Ambient Glow -->
+      <div class="mb-5 grid grid-cols-2 gap-2">
+        <button id="toggleTileStyleBtn" class="py-2.5 px-3 rounded-xl bg-bgCell border border-borderSubtle text-xs font-medium text-textPrimary hover:border-accentSelf/50 transition cursor-pointer flex items-center justify-between">
+          <span>Cell Style</span>
+          <span id="tileStyleLabel" class="text-accentSelf font-semibold">Classic</span>
+        </button>
+        <button id="toggleGlowStyleBtn" class="py-2.5 px-3 rounded-xl bg-bgCell border border-borderSubtle text-xs font-medium text-textPrimary hover:border-accentSelf/50 transition cursor-pointer flex items-center justify-between">
+          <span>Ambient Glow</span>
+          <span id="glowStyleLabel" class="text-accentSelf font-semibold">On</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderSubtle">
+        <button id="shareThemeWithPartnerBtn" class="px-3.5 py-2 rounded-xl bg-accentFriend/15 border border-accentFriend/40 text-accentFriend text-xs font-semibold hover:bg-accentFriend/25 transition cursor-pointer">
+          ✦ Share Vibe with Partner
+        </button>
+        <button id="doneThemeBtn" class="px-4 py-2 rounded-xl bg-accentSelf text-bgMain text-xs font-bold hover:opacity-90 cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WALEED & MUSFI SHARED MEMORY BOARD MODAL                  -->
+  <!-- ========================================================= -->
+  <div id="memoryModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-bgPanel border border-borderSubtle rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between mb-1 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-accentFriend text-lg">✦</span>
+          <h3 class="text-base font-bold text-textPrimary">Waleed &amp; Musfi Memory Board</h3>
+        </div>
+        <button id="closeMemoryModalBtn" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-textMuted mb-3 shrink-0">
+        Pin favorite moments, late-night wins &amp; inside jokes. Syncs live between you two—and optionally straight to your GitHub repo!
+      </p>
+
+      <!-- Add New Memory Form -->
+      <form id="addMemoryForm" class="bg-bgCell border border-borderSubtle rounded-xl p-3 mb-3 shrink-0 flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <select id="memoryTagSelect" class="bg-bgPanel border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-accentFriend">
+            <option value="💜 Memory">💜 Memory</option>
+            <option value="🏆 Victory">🏆 Victory</option>
+            <option value="🌙 Late Night">🌙 Late Night</option>
+            <option value="💬 Inside Joke">💬 Inside Joke</option>
+          </select>
+          <input
+            id="memoryTextInput"
+            type="text"
+            maxlength="180"
+            placeholder="Write a note or milestone to remember..."
+            class="flex-1 bg-bgPanel border border-borderSubtle focus:border-accentFriend focus:outline-none rounded-lg px-3 py-1.5 text-xs text-textPrimary placeholder-textMuted"
+          />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-accentFriend text-bgMain text-xs font-bold hover:opacity-90 cursor-pointer shrink-0">
+            Pin
+          </button>
+        </div>
+      </form>
+
+      <!-- Memories Timeline List -->
+      <div id="memoryListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[150px] max-h-[300px]">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Optional Direct GitHub Repo Sync Accordion -->
+      <div class="mt-3 pt-3 border-t border-borderSubtle shrink-0">
+        <button id="toggleGithubSyncPanelBtn" type="button" class="w-full flex items-center justify-between text-xs font-semibold text-textMuted hover:text-textPrimary cursor-pointer">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            <span>GitHub Repo Cloud Sync (Optional)</span>
+          </span>
+          <span id="githubSyncStatusTag" class="text-[10px] px-2 py-0.5 rounded-full bg-bgCell text-textMuted">Local + P2P</span>
+        </button>
+
+        <div id="githubSyncPanel" class="hidden mt-2.5 bg-bgCell border border-borderSubtle rounded-xl p-3 flex flex-col gap-2">
+          <p class="text-[11px] text-textMuted leading-relaxed">
+            Want memories saved inside a <code class="text-accentSelf">memories.json</code> file in your GitHub repo? Enter your <code class="text-textPrimary">username/repo</code> and a Fine-Grained Token (with <em>Contents: Read &amp; Write</em>). Saved privately in your browser only.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="ghRepoInput" type="text" placeholder="username/walfi" class="bg-bgPanel border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-textPrimary placeholder-textMuted focus:outline-none focus:border-accentSelf" />
+            <input id="ghTokenInput" type="password" placeholder="github_pat_..." class="bg-bgPanel border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-textPrimary placeholder-textMuted focus:outline-none focus:border-accentSelf" />
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button id="pullGithubMemoriesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-bgPanel border border-borderSubtle text-xs font-medium text-textPrimary hover:border-accentSelf/50 cursor-pointer">
+              Load from GitHub
+            </button>
+            <button id="saveGithubConfigBtn" type="button" class="px-3 py-1.5 rounded-lg bg-accentSelf text-bgMain text-xs font-bold hover:opacity-90 cursor-pointer">
+              Save &amp; Sync to Repo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- APPLICATION LOGIC: SUDOKU ENGINE + PEERJS P2P + WEBRTC     -->
   <!-- ========================================================= -->
   <script>
@@ -568,7 +756,7 @@
       'use strict';
 
       // ---------------------------------------------------------
-      // 1. CONFIGURATION & APPLICATION STATE
+      // 1. CONFIGURATION, BLACK THEMES & APPLICATION STATE
       // ---------------------------------------------------------
       const ICE_SERVERS = [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -584,7 +772,103 @@
         hard: 27
       };
 
+      const BLACK_THEMES = {
+        dusk: {
+          name: 'Dusk Slate',
+          desc: 'Soft charcoal · Balanced low-glare default',
+          bgMain: '18 20 24',
+          bgPanel: '25 28 34',
+          bgCell: '32 36 44',
+          borderSubtle: '45 50 62',
+          borderStrong: '74 83 102',
+          textPrimary: '230 232 237',
+          textMuted: '139 146 165',
+          swatch: '#121418'
+        },
+        oled: {
+          name: 'OLED Pitch Black',
+          desc: 'True abyss black · Ultra-gentle for late nights',
+          bgMain: '5 5 7',
+          bgPanel: '12 13 17',
+          bgCell: '19 21 27',
+          borderSubtle: '33 36 45',
+          borderStrong: '62 68 84',
+          textPrimary: '236 238 242',
+          textMuted: '132 138 156',
+          swatch: '#050507'
+        },
+        velvet: {
+          name: 'Midnight Velvet',
+          desc: 'Deep plum-obsidian · Cozy nocturnal aura',
+          bgMain: '17 13 24',
+          bgPanel: '25 19 35',
+          bgCell: '34 26 47',
+          borderSubtle: '52 40 70',
+          borderStrong: '86 67 115',
+          textPrimary: '240 233 247',
+          textMuted: '158 140 179',
+          swatch: '#110d18'
+        },
+        moss: {
+          name: 'Forest Obsidian',
+          desc: 'Dark botanical black · Calm emerald undertone',
+          bgMain: '12 18 16',
+          bgPanel: '18 27 24',
+          bgCell: '24 36 32',
+          borderSubtle: '37 54 48',
+          borderStrong: '62 89 80',
+          textPrimary: '229 239 235',
+          textMuted: '134 156 148',
+          swatch: '#0c1210'
+        },
+        espresso: {
+          name: 'Warm Espresso',
+          desc: 'Zero-blue-light cocoa black · Warm & cozy',
+          bgMain: '20 16 14',
+          bgPanel: '29 24 21',
+          bgCell: '39 32 28',
+          borderSubtle: '58 48 42',
+          borderStrong: '92 77 68',
+          textPrimary: '242 235 229',
+          textMuted: '166 150 139',
+          swatch: '#14100e'
+        }
+      };
+
+      const ACCENT_PRESETS = [
+        { id: 'teal', name: 'Sage Teal', rgb: '94 234 212', hex: '#5eead4' },
+        { id: 'lavender', name: 'Soft Lavender', rgb: '192 132 252', hex: '#c084fc' },
+        { id: 'rose', name: 'Rose Quartz', rgb: '244 114 182', hex: '#f472b6' },
+        { id: 'amber', name: 'Warm Honey', rgb: '251 191 36', hex: '#fbbf24' },
+        { id: 'sky', name: 'Periwinkle', rgb: '125 211 252', hex: '#7dd3fc' },
+        { id: 'emerald', name: 'Mint Leaf', rgb: '110 231 183', hex: '#6ee7b3' }
+      ];
+
+      const STORAGE_KEYS = {
+        visuals: 'walfi_visuals_v1',
+        memories: 'walfi_memories_v1',
+        ghConfig: 'walfi_gh_sync_v1'
+      };
+
       const state = {
+        // Personalized Identities ('waleed' | 'musfi')
+        selfIdentity: 'waleed',
+
+        // Visual Customization State
+        visuals: {
+          themeId: 'dusk',
+          accentId: 'teal',
+          tileMode: false,
+          glowEnabled: true
+        },
+
+        // Shared Memory Board State
+        memories: [],
+        ghConfig: {
+          repo: '',
+          token: ''
+        },
+
         // Room & P2P Role
         roomCode: '',
         isHost: true,
@@ -630,12 +914,15 @@
       const els = {
         sudokuGrid: document.getElementById('sudokuGrid'),
         numberPad: document.getElementById('numberPad'),
+        identitySwitchBtn: document.getElementById('identitySwitchBtn'),
         roomCodePill: document.getElementById('roomCodePill'),
         statusDot: document.getElementById('statusDot'),
         statusText: document.getElementById('statusText'),
         mistakesCount: document.getElementById('mistakesCount'),
         timerDisplay: document.getElementById('timerDisplay'),
         raceProgressBar: document.getElementById('raceProgressBar'),
+        selfRaceName: document.getElementById('selfRaceName'),
+        friendRaceName: document.getElementById('friendRaceName'),
         selfRacePct: document.getElementById('selfRacePct'),
         friendRacePct: document.getElementById('friendRacePct'),
         selfRaceFill: document.getElementById('selfRaceFill'),
@@ -658,8 +945,14 @@
         copyInviteText: document.getElementById('copyInviteText'),
         openJoinModalBtn: document.getElementById('openJoinModalBtn'),
         selfVoiceCard: document.getElementById('selfVoiceCard'),
+        selfVoiceAvatar: document.getElementById('selfVoiceAvatar'),
+        selfVoiceName: document.getElementById('selfVoiceName'),
+        selfClockBadge: document.getElementById('selfClockBadge'),
         selfVoiceStatus: document.getElementById('selfVoiceStatus'),
         friendVoiceCard: document.getElementById('friendVoiceCard'),
+        friendVoiceAvatar: document.getElementById('friendVoiceAvatar'),
+        friendVoiceName: document.getElementById('friendVoiceName'),
+        friendClockBadge: document.getElementById('friendClockBadge'),
         friendVoiceStatus: document.getElementById('friendVoiceStatus'),
         toggleVoiceBtn: document.getElementById('toggleVoiceBtn'),
         toggleVoiceLabel: document.getElementById('toggleVoiceLabel'),
@@ -667,6 +960,7 @@
         deafenBtn: document.getElementById('deafenBtn'),
         deafenLabel: document.getElementById('deafenLabel'),
         unlockAudioBtn: document.getElementById('unlockAudioBtn'),
+        unlockAudioLabel: document.getElementById('unlockAudioLabel'),
         remoteAudio: document.getElementById('remoteAudio'),
         chatMessages: document.getElementById('chatMessages'),
         typingIndicator: document.getElementById('typingIndicator'),
@@ -681,12 +975,415 @@
         toastBanner: document.getElementById('toastBanner'),
         toastDot: document.getElementById('toastDot'),
         toastText: document.getElementById('toastText'),
-        reactionContainer: document.getElementById('reactionContainer')
+        reactionContainer: document.getElementById('reactionContainer'),
+        saveWinMemoryBtn: document.getElementById('saveWinMemoryBtn'),
+        openThemeModalBtn: document.getElementById('openThemeModalBtn'),
+        themeModal: document.getElementById('themeModal'),
+        closeThemeModalBtn: document.getElementById('closeThemeModalBtn'),
+        doneThemeBtn: document.getElementById('doneThemeBtn'),
+        themePresetList: document.getElementById('themePresetList'),
+        accentPresetList: document.getElementById('accentPresetList'),
+        toggleTileStyleBtn: document.getElementById('toggleTileStyleBtn'),
+        tileStyleLabel: document.getElementById('tileStyleLabel'),
+        toggleGlowStyleBtn: document.getElementById('toggleGlowStyleBtn'),
+        glowStyleLabel: document.getElementById('glowStyleLabel'),
+        shareThemeWithPartnerBtn: document.getElementById('shareThemeWithPartnerBtn'),
+        openMemoryModalBtn: document.getElementById('openMemoryModalBtn'),
+        memoryCountBadge: document.getElementById('memoryCountBadge'),
+        memoryModal: document.getElementById('memoryModal'),
+        closeMemoryModalBtn: document.getElementById('closeMemoryModalBtn'),
+        addMemoryForm: document.getElementById('addMemoryForm'),
+        memoryTagSelect: document.getElementById('memoryTagSelect'),
+        memoryTextInput: document.getElementById('memoryTextInput'),
+        memoryListContainer: document.getElementById('memoryListContainer'),
+        toggleGithubSyncPanelBtn: document.getElementById('toggleGithubSyncPanelBtn'),
+        githubSyncPanel: document.getElementById('githubSyncPanel'),
+        githubSyncStatusTag: document.getElementById('githubSyncStatusTag'),
+        ghRepoInput: document.getElementById('ghRepoInput'),
+        ghTokenInput: document.getElementById('ghTokenInput'),
+        pullGithubMemoriesBtn: document.getElementById('pullGithubMemoriesBtn'),
+        saveGithubConfigBtn: document.getElementById('saveGithubConfigBtn')
       };
 
       // ---------------------------------------------------------
-      // 3. UTILITY HELPERS
+      // 3. VISUAL CUSTOMIZER & SHARED MEMORY BOARD ENGINE
       // ---------------------------------------------------------
+      function loadVisualPreferences() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.visuals);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.visuals = { ...state.visuals, ...parsed };
+          }
+        } catch (_) {}
+        applyVisualPreferences(false);
+      }
+
+      function applyVisualPreferences(persist = true) {
+        const theme = BLACK_THEMES[state.visuals.themeId] || BLACK_THEMES.dusk;
+        const accent = ACCENT_PRESETS.find((a) => a.id === state.visuals.accentId) || ACCENT_PRESETS[0];
+        const root = document.documentElement;
+
+        root.style.setProperty('--bg-main-rgb', theme.bgMain);
+        root.style.setProperty('--bg-panel-rgb', theme.bgPanel);
+        root.style.setProperty('--bg-cell-rgb', theme.bgCell);
+        root.style.setProperty('--border-subtle-rgb', theme.borderSubtle);
+        root.style.setProperty('--border-strong-rgb', theme.borderStrong);
+        root.style.setProperty('--text-primary-rgb', theme.textPrimary);
+        root.style.setProperty('--text-muted-rgb', theme.textMuted);
+        root.style.setProperty('--accent-self-rgb', accent.rgb);
+        root.style.setProperty(
+          '--board-glow',
+          state.visuals.glowEnabled
+            ? `0 20px 50px -12px rgb(${accent.rgb} / 0.18), 0 18px 40px -15px rgba(0, 0, 0, 0.7)`
+            : '0 10px 25px -10px rgba(0, 0, 0, 0.5)'
+        );
+
+        els.sudokuGrid.classList.toggle('tile-mode', Boolean(state.visuals.tileMode));
+        els.tileStyleLabel.textContent = state.visuals.tileMode ? 'Rounded Tiles' : 'Classic';
+        els.glowStyleLabel.textContent = state.visuals.glowEnabled ? 'On' : 'Off';
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.visuals, JSON.stringify(state.visuals));
+          } catch (_) {}
+        }
+
+        renderThemeCustomizerUI();
+      }
+
+      function renderThemeCustomizerUI() {
+        els.themePresetList.innerHTML = '';
+        Object.entries(BLACK_THEMES).forEach(([id, t]) => {
+          const isSelected = state.visuals.themeId === id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between ${
+            isSelected
+              ? 'bg-bgCell border-accentSelf text-textPrimary'
+              : 'bg-bgCell/50 border-borderSubtle text-textMuted hover:text-textPrimary hover:border-borderSubtle'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg border border-white/15 shrink-0 shadow-inner" style="background-color: ${t.swatch}"></span>
+              <div>
+                <div class="text-xs font-semibold ${isSelected ? 'text-accentSelf' : 'text-textPrimary'}">${t.name}</div>
+                <div class="text-[11px] text-textMuted">${t.desc}</div>
+              </div>
+            </div>
+            ${isSelected ? '<span class="text-xs font-bold text-accentSelf">✓</span>' : ''}
+          `;
+          btn.addEventListener('click', () => {
+            state.visuals.themeId = id;
+            applyVisualPreferences(true);
+          });
+          els.themePresetList.appendChild(btn);
+        });
+
+        els.accentPresetList.innerHTML = '';
+        ACCENT_PRESETS.forEach((a) => {
+          const isSelected = state.visuals.accentId === a.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+            isSelected
+              ? 'bg-bgCell border-accentSelf text-textPrimary shadow-sm'
+              : 'bg-bgCell/50 border-borderSubtle text-textMuted hover:text-textPrimary'
+          }`;
+          btn.innerHTML = `
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${a.hex}"></span>
+            <span>${a.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.visuals.accentId = a.id;
+            applyVisualPreferences(true);
+          });
+          els.accentPresetList.appendChild(btn);
+        });
+      }
+
+      // --- Shared Memory Board & Optional GitHub Repo Sync ---
+      function loadMemoriesAndGithubConfig() {
+        try {
+          const savedMemories = localStorage.getItem(STORAGE_KEYS.memories);
+          if (savedMemories) {
+            state.memories = JSON.parse(savedMemories);
+          } else {
+            state.memories = [
+              {
+                id: 'welcome-wm',
+                tag: '💜 Memory',
+                text: 'Waleed (Germany) & Musfi (Pakistan) opened WalFi Grid together.',
+                author: 'WalFi',
+                date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+              }
+            ];
+          }
+        } catch (_) {
+          state.memories = [];
+        }
+
+        try {
+          const savedGh = localStorage.getItem(STORAGE_KEYS.ghConfig);
+          if (savedGh) {
+            state.ghConfig = { ...state.ghConfig, ...JSON.parse(savedGh) };
+            els.ghRepoInput.value = state.ghConfig.repo || '';
+            els.ghTokenInput.value = state.ghConfig.token || '';
+          }
+        } catch (_) {}
+
+        updateGithubStatusBadge();
+        renderMemoryBoard();
+      }
+
+      function persistMemoriesLocally() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.memories, JSON.stringify(state.memories));
+        } catch (_) {}
+        els.memoryCountBadge.textContent = String(state.memories.length);
+      }
+
+      function updateGithubStatusBadge() {
+        if (state.ghConfig.repo && state.ghConfig.token) {
+          els.githubSyncStatusTag.textContent = `Connected: ${state.ghConfig.repo}`;
+          els.githubSyncStatusTag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-accentSelf/15 text-accentSelf font-semibold';
+        } else {
+          els.githubSyncStatusTag.textContent = 'Local + P2P';
+          els.githubSyncStatusTag.className = 'text-[10px] px-2 py-0.5 rounded-full bg-bgCell text-textMuted';
+        }
+      }
+
+      function mergeMemories(incomingList) {
+        if (!Array.isArray(incomingList)) return;
+        const byId = new Map();
+        [...state.memories, ...incomingList].forEach((m) => {
+          if (m && m.id && m.text) byId.set(m.id, m);
+        });
+        state.memories = Array.from(byId.values()).slice(0, 100);
+        persistMemoriesLocally();
+        renderMemoryBoard();
+      }
+
+      function addMemoryItem(tag, text, broadcast = true) {
+        const cleanText = text.trim();
+        if (!cleanText) return;
+        const item = {
+          id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          tag,
+          text: cleanText,
+          author: getSelfName(),
+          date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+        };
+        state.memories.unshift(item);
+        persistMemoriesLocally();
+        renderMemoryBoard();
+
+        if (broadcast) {
+          sendP2PMessage({ type: 'MEMORY_SYNC', memories: state.memories });
+        }
+        if (state.ghConfig.repo && state.ghConfig.token) {
+          pushMemoriesToGithub(true);
+        }
+      }
+
+      function removeMemoryItem(id) {
+        state.memories = state.memories.filter((m) => m.id !== id);
+        persistMemoriesLocally();
+        renderMemoryBoard();
+        sendP2PMessage({ type: 'MEMORY_SYNC', memories: state.memories });
+        if (state.ghConfig.repo && state.ghConfig.token) {
+          pushMemoriesToGithub(true);
+        }
+      }
+
+      function renderMemoryBoard() {
+        els.memoryCountBadge.textContent = String(state.memories.length);
+        els.memoryListContainer.innerHTML = '';
+
+        if (state.memories.length === 0) {
+          els.memoryListContainer.innerHTML = `
+            <div class="text-center py-8 text-xs text-textMuted">
+              No memories pinned yet. Add your first note above!
+            </div>
+          `;
+          return;
+        }
+
+        state.memories.forEach((mem) => {
+          const card = document.createElement('div');
+          card.className = 'bg-bgCell/80 border border-borderSubtle rounded-xl p-3 flex items-start justify-between gap-2.5';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accentFriend/15 text-accentFriend">${mem.tag}</span>
+                <span class="text-[10px] text-textMuted">Pinned by <strong class="text-textPrimary">${mem.author}</strong> · ${mem.date}</span>
+              </div>
+              <p class="text-xs text-textPrimary leading-relaxed break-words"></p>
+            </div>
+            <button type="button" title="Remove memory" class="text-textMuted hover:text-accentError text-xs px-1.5 py-0.5 rounded cursor-pointer shrink-0">✕</button>
+          `;
+          card.querySelector('p').textContent = mem.text;
+          card.querySelector('button').addEventListener('click', () => removeMemoryItem(mem.id));
+          els.memoryListContainer.appendChild(card);
+        });
+      }
+
+      function encodeUtf8Base64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function decodeUtf8Base64(b64) {
+        const binary = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      async function pullMemoriesFromGithub(silent = false) {
+        const repo = state.ghConfig.repo.trim();
+        const token = state.ghConfig.token.trim();
+        if (!repo || !token) return;
+
+        try {
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/memories.json`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json'
+            }
+          });
+          if (res.status === 404) {
+            if (!silent) showToast('No memories.json yet — click Save & Sync to create it!', 'self');
+            return;
+          }
+          if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+          const data = await res.json();
+          const parsed = JSON.parse(decodeUtf8Base64(data.content));
+          if (Array.isArray(parsed)) {
+            mergeMemories(parsed);
+            sendP2PMessage({ type: 'MEMORY_SYNC', memories: state.memories });
+            if (!silent) showToast('Loaded memories from GitHub repo!', 'self');
+          }
+        } catch (err) {
+          if (!silent) showToast('GitHub sync failed — check repo name & token', 'error');
+        }
+      }
+
+      async function pushMemoriesToGithub(silent = false) {
+        const repo = state.ghConfig.repo.trim();
+        const token = state.ghConfig.token.trim();
+        if (!repo || !token) return;
+
+        try {
+          let existingSha = undefined;
+          const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/memories.json`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json'
+            }
+          });
+          if (getRes.ok) {
+            const existingData = await getRes.json();
+            existingSha = existingData.sha;
+          }
+
+          const body = {
+            message: `Update Waleed & Musfi Memory Board (${state.memories.length} memories)`,
+            content: encodeUtf8Base64(JSON.stringify(state.memories, null, 2))
+          };
+          if (existingSha) body.sha = existingSha;
+
+          const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/memories.json`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          if (!putRes.ok) throw new Error(`GitHub PUT ${putRes.status}`);
+          if (!silent) showToast('Saved directly to GitHub repo!', 'self');
+        } catch (err) {
+          if (!silent) showToast('Could not write to GitHub — check token permissions', 'error');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 4. IDENTITY, TIMEZONE CLOCKS & UTILITY HELPERS
+      // ---------------------------------------------------------
+      // 3. IDENTITY, TIMEZONE CLOCKS & UTILITY HELPERS
+      // ---------------------------------------------------------
+      function isWaleed() {
+        return state.selfIdentity === 'waleed';
+      }
+
+      function getSelfName() {
+        return isWaleed() ? 'Waleed' : 'Musfi';
+      }
+
+      function getFriendName() {
+        return isWaleed() ? 'Musfi' : 'Waleed';
+      }
+
+      function getSelfFlag() {
+        return isWaleed() ? '🇩🇪' : '🇵🇰';
+      }
+
+      function getFriendFlag() {
+        return isWaleed() ? '🇵🇰' : '🇩🇪';
+      }
+
+      function updateWorldClocks() {
+        try {
+          const deTime = new Intl.DateTimeFormat([], {
+            timeZone: 'Europe/Berlin',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(new Date());
+          const pkTime = new Intl.DateTimeFormat([], {
+            timeZone: 'Asia/Karachi',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(new Date());
+
+          els.selfClockBadge.textContent = isWaleed() ? `🇩🇪 ${deTime}` : `🇵🇰 ${pkTime}`;
+          els.friendClockBadge.textContent = isWaleed() ? `🇵🇰 ${pkTime}` : `🇩🇪 ${deTime}`;
+        } catch (_) {}
+      }
+
+      function applyIdentityUI() {
+        const selfName = getSelfName();
+        const friendName = getFriendName();
+
+        els.identitySwitchBtn.textContent = `${selfName} ${getSelfFlag()}`;
+        els.selfVoiceAvatar.textContent = selfName.charAt(0);
+        els.selfVoiceName.textContent = `${selfName} (You)`;
+        els.friendVoiceAvatar.textContent = friendName.charAt(0);
+        els.friendVoiceName.textContent = friendName;
+
+        els.selfRaceName.textContent = selfName;
+        els.friendRaceName.textContent = friendName;
+
+        els.chatInput.placeholder = `Message ${friendName}...`;
+        els.typingIndicator.textContent = `${friendName} is typing...`;
+        els.unlockAudioLabel.textContent = `🔊 Tap to Hear ${friendName}'s Voice`;
+
+        updateWorldClocks();
+        updateConnectionUI(state.isConnected);
+        renderBoard();
+      }
+
+      function setIdentity(identity, broadcast = true) {
+        state.selfIdentity = identity === 'musfi' ? 'musfi' : 'waleed';
+        applyIdentityUI();
+        if (broadcast) {
+          sendP2PMessage({ type: 'IDENTITY_SYNC', identity: state.selfIdentity });
+        }
+      }
+
       function generateRoomCode(length = 6) {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let result = '';
@@ -923,6 +1620,8 @@
         const selfPct = Math.round((selfCorrect / 81) * 100);
         const friendPct = Math.round((state.friendCorrectCount / 81) * 100);
 
+        els.selfRaceName.textContent = getSelfName();
+        els.friendRaceName.textContent = getFriendName();
         els.selfRacePct.textContent = `${selfPct}%`;
         els.selfRaceFill.style.width = `${selfPct}%`;
 
@@ -997,7 +1696,7 @@
             ring.className = 'friend-cursor-ring';
             const badge = document.createElement('span');
             badge.className = 'friend-cursor-badge';
-            badge.textContent = 'Friend';
+            badge.textContent = getFriendName();
             ring.appendChild(badge);
             cell.appendChild(ring);
           }
@@ -1107,7 +1806,7 @@
           });
           const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
           const modeLabel = mode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
-          appendSystemMessage(`Started a new ${diffLabel} board · ${modeLabel}`);
+          appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board · ${modeLabel}`);
         }
       }
 
@@ -1301,23 +2000,23 @@
         if (state.gameMode === 'race') {
           if (state.friendFinishedTime === null) {
             els.winEmojiBadge.textContent = '🏆';
-            els.winHeading.textContent = 'You Won the Race!';
-            els.winSubtext.innerHTML = `You beat your friend on the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board!`;
+            els.winHeading.textContent = `${getSelfName()} Won the Race!`;
+            els.winSubtext.innerHTML = `You beat ${getFriendName()} on the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board!`;
           } else {
             els.winEmojiBadge.textContent = '🏁';
             els.winHeading.textContent = 'Race Complete!';
-            els.winSubtext.innerHTML = `Friend finished in <span class="text-accentFriend font-semibold">${formatTime(state.friendFinishedTime)}</span> · Great effort!`;
+            els.winSubtext.innerHTML = `${getFriendName()} finished in <span class="text-accentFriend font-semibold">${formatTime(state.friendFinishedTime)}</span> · Great effort!`;
           }
         } else {
           els.winEmojiBadge.textContent = '🎉';
           els.winHeading.textContent = 'Puzzle Solved!';
-          els.winSubtext.innerHTML = `Great teamwork on the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board.`;
+          els.winSubtext.innerHTML = `Waleed &amp; Musfi crushed the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board together!`;
         }
 
         els.winTimeLabel.textContent = formatTime(state.elapsedSeconds);
         els.winMistakesLabel.textContent = String(state.mistakes);
         els.victoryOverlay.classList.remove('hidden');
-        appendSystemMessage(`You solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
+        appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
         return true;
       }
 
@@ -1342,7 +2041,7 @@
 
         const meta = document.createElement('div');
         meta.className = 'flex items-center gap-1.5 mb-1 px-1 text-[10px] text-textMuted';
-        meta.textContent = `${isSelf ? 'You' : 'Friend'} · ${timeLabel}`;
+        meta.textContent = `${isSelf ? getSelfName() : getFriendName()} · ${timeLabel}`;
 
         const bubble = document.createElement('div');
         bubble.className = isSelf
@@ -1366,7 +2065,7 @@
         setTimeout(() => el.remove(), 2300);
 
         if (fromFriend) {
-          showToast(`Friend reacted ${emoji}`, 'friend');
+          showToast(`${getFriendName()} reacted ${emoji}`, 'friend');
         }
       }
 
@@ -1535,9 +2234,10 @@
       // ---------------------------------------------------------
       function updateConnectionUI(connected) {
         state.isConnected = connected;
+        const friendName = getFriendName();
         if (connected) {
           els.statusDot.className = 'w-2 h-2 rounded-full bg-accentSelf';
-          els.statusText.textContent = 'Connected with Friend';
+          els.statusText.textContent = `Connected with ${friendName} ${getFriendFlag()}`;
           els.statusText.className = 'text-xs text-accentSelf font-medium';
           els.friendVoiceCard.classList.remove('opacity-65');
           els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Voice Active' : 'Connected (Mic Off)';
@@ -1555,7 +2255,7 @@
           state.friendCell = null;
           state.remoteVoiceEnabled = false;
           els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-          els.statusText.textContent = 'Solo · Waiting for Friend';
+          els.statusText.textContent = `Solo · Waiting for ${friendName}`;
           els.statusText.className = 'text-xs text-textMuted';
           els.friendVoiceCard.classList.add('opacity-65');
           els.friendVoiceCard.classList.remove('speaking-friend');
@@ -1583,6 +2283,30 @@
         if (!data || typeof data !== 'object') return;
 
         switch (data.type) {
+          case 'THEME_SHARE':
+            if (data.visuals) {
+              state.visuals = { ...state.visuals, ...data.visuals };
+              applyVisualPreferences(true);
+              showToast(`${getFriendName()} shared their black theme vibe!`, 'friend');
+            }
+            break;
+
+          case 'MEMORY_SYNC':
+            if (Array.isArray(data.memories)) {
+              mergeMemories(data.memories);
+            }
+            break;
+
+          case 'IDENTITY_SYNC':
+            if (data.identity === 'waleed' || data.identity === 'musfi') {
+              const opposite = data.identity === 'waleed' ? 'musfi' : 'waleed';
+              if (state.selfIdentity !== opposite) {
+                state.selfIdentity = opposite;
+                applyIdentityUI();
+              }
+            }
+            break;
+
           case 'LOCAL_HELLO':
             updateConnectionUI(true);
             if (state.broadcastChannel) {
@@ -1671,8 +2395,8 @@
             startTimer();
             const capDiff = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
             const modeText = state.gameMode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
-            appendSystemMessage(`Friend started a new ${capDiff} board · ${modeText}`);
-            showToast(`Friend started ${capDiff} (${modeText})`, 'friend');
+            appendSystemMessage(`${getFriendName()} started a new ${capDiff} board · ${modeText}`);
+            showToast(`${getFriendName()} started ${capDiff} (${modeText})`, 'friend');
             break;
           }
 
@@ -1696,8 +2420,8 @@
             state.friendMistakes = data.mistakes || 0;
             if (data.solved && state.friendFinishedTime === null) {
               state.friendFinishedTime = data.elapsedSeconds;
-              appendSystemMessage(`Friend finished the puzzle in ${formatTime(data.elapsedSeconds)}!`);
-              showToast(`Friend finished in ${formatTime(data.elapsedSeconds)}!`, 'friend');
+              appendSystemMessage(`${getFriendName()} finished the puzzle in ${formatTime(data.elapsedSeconds)}!`);
+              showToast(`${getFriendName()} finished in ${formatTime(data.elapsedSeconds)}!`, 'friend');
             }
             updateRaceProgressUI();
             break;
@@ -1755,8 +2479,11 @@
 
         conn.on('open', () => {
           updateConnectionUI(true);
-          appendSystemMessage('Your friend joined the room!');
-          showToast('Friend connected!', 'friend');
+          appendSystemMessage(`${getFriendName()} joined the room!`);
+          showToast(`${getFriendName()} connected!`, 'friend');
+
+          sendP2PMessage({ type: 'IDENTITY_SYNC', identity: state.selfIdentity });
+          sendP2PMessage({ type: 'MEMORY_SYNC', memories: state.memories });
 
           if (!state.isHost) {
             sendP2PMessage({ type: 'SYNC_REQUEST' });
@@ -1777,8 +2504,8 @@
 
         conn.on('close', () => {
           updateConnectionUI(false);
-          appendSystemMessage('Friend disconnected from the room.');
-          showToast('Friend disconnected', 'error');
+          appendSystemMessage(`${getFriendName()} disconnected from the room.`);
+          showToast(`${getFriendName()} disconnected`, 'error');
         });
 
         conn.on('error', (err) => {
@@ -1916,6 +2643,13 @@
       // 11. UI EVENT BINDINGS
       // ---------------------------------------------------------
       function bindEvents() {
+        // Toggle Waleed <-> Musfi identity badge
+        els.identitySwitchBtn.addEventListener('click', () => {
+          const next = isWaleed() ? 'musfi' : 'waleed';
+          setIdentity(next, true);
+          showToast(`Playing as ${getSelfName()} ${getSelfFlag()}`, 'self');
+        });
+
         // Play Mode buttons (Together vs Against)
         document.querySelectorAll('.mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1938,6 +2672,82 @@
         els.newGameBtn.addEventListener('click', () => startNewGame(state.difficulty, true, state.gameMode));
         els.playAgainBtn.addEventListener('click', () => startNewGame(state.difficulty, true, state.gameMode));
 
+        // Save Completed Puzzle to Memory Board
+        els.saveWinMemoryBtn.addEventListener('click', () => {
+          const capDiff = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
+          const modeLabel = state.gameMode === 'race' ? 'Race Mode' : 'Together';
+          addMemoryItem(
+            '🏆 Victory',
+            `Solved ${capDiff} (${modeLabel}) in ${formatTime(state.elapsedSeconds)} with ${state.mistakes} mistake${state.mistakes === 1 ? '' : 's'}!`,
+            true
+          );
+          showToast('Saved victory to Memory Board!', 'friend');
+          els.saveWinMemoryBtn.disabled = true;
+          els.saveWinMemoryBtn.textContent = '✓ Saved to Memories';
+        });
+
+        // Visual Customization Modal
+        els.openThemeModalBtn.addEventListener('click', () => {
+          renderThemeCustomizerUI();
+          els.themeModal.classList.remove('hidden');
+        });
+        const closeThemeModal = () => els.themeModal.classList.add('hidden');
+        els.closeThemeModalBtn.addEventListener('click', closeThemeModal);
+        els.doneThemeBtn.addEventListener('click', closeThemeModal);
+
+        els.toggleTileStyleBtn.addEventListener('click', () => {
+          state.visuals.tileMode = !state.visuals.tileMode;
+          applyVisualPreferences(true);
+        });
+
+        els.toggleGlowStyleBtn.addEventListener('click', () => {
+          state.visuals.glowEnabled = !state.visuals.glowEnabled;
+          applyVisualPreferences(true);
+        });
+
+        els.shareThemeWithPartnerBtn.addEventListener('click', () => {
+          sendP2PMessage({ type: 'THEME_SHARE', visuals: state.visuals });
+          showToast(`Sent your visual theme to ${getFriendName()}!`, 'friend');
+        });
+
+        // Memory Board Modal & GitHub Repo Sync
+        els.openMemoryModalBtn.addEventListener('click', () => {
+          renderMemoryBoard();
+          els.memoryModal.classList.remove('hidden');
+        });
+        els.closeMemoryModalBtn.addEventListener('click', () => {
+          els.memoryModal.classList.add('hidden');
+        });
+
+        els.addMemoryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = els.memoryTextInput.value.trim();
+          if (!text) return;
+          addMemoryItem(els.memoryTagSelect.value, text, true);
+          els.memoryTextInput.value = '';
+          showToast('Pinned to Memory Board!', 'friend');
+        });
+
+        els.toggleGithubSyncPanelBtn.addEventListener('click', () => {
+          els.githubSyncPanel.classList.toggle('hidden');
+        });
+
+        els.saveGithubConfigBtn.addEventListener('click', async () => {
+          state.ghConfig.repo = els.ghRepoInput.value.trim();
+          state.ghConfig.token = els.ghTokenInput.value.trim();
+          try {
+            localStorage.setItem(STORAGE_KEYS.ghConfig, JSON.stringify(state.ghConfig));
+          } catch (_) {}
+          updateGithubStatusBadge();
+          await pushMemoriesToGithub(false);
+        });
+
+        els.pullGithubMemoriesBtn.addEventListener('click', async () => {
+          state.ghConfig.repo = els.ghRepoInput.value.trim();
+          state.ghConfig.token = els.ghTokenInput.value.trim();
+          await pullMemoriesFromGithub(false);
+        });
+
         // Sudoku Tool buttons
         els.undoBtn.addEventListener('click', undoMove);
         els.eraseBtn.addEventListener('click', eraseCell);
@@ -1950,7 +2760,7 @@
           const copied = copyTextToClipboard(inviteUrl);
           if (copied) {
             els.copyInviteText.textContent = 'Copied!';
-            showToast('Invite link copied — send it to your friend!', 'self');
+            showToast(`Invite link copied — send it to ${getFriendName()}!`, 'self');
             setTimeout(() => {
               els.copyInviteText.textContent = 'Copy Invite Link';
             }, 2200);
@@ -1998,7 +2808,7 @@
             .play()
             .then(() => {
               els.unlockAudioBtn.classList.add('hidden');
-              showToast('Friend audio enabled', 'friend');
+              showToast(`${getFriendName()}'s audio enabled`, 'friend');
             })
             .catch(() => {});
         });
@@ -2091,17 +2901,28 @@
       function init() {
         buildGridDOM();
         buildNumberPadDOM();
+        loadVisualPreferences();
+        loadMemoriesAndGithubConfig();
         bindEvents();
+
+        if (state.ghConfig.repo && state.ghConfig.token) {
+          pullMemoriesFromGithub(true);
+        }
+
+        updateWorldClocks();
+        setInterval(updateWorldClocks, 15000);
 
         const hashRoom = parseRoomFromHash();
         if (hashRoom) {
+          setIdentity('musfi', false);
           startNewGame('medium', false, 'coop');
-          appendSystemMessage(`Connecting to room #${hashRoom}...`);
+          appendSystemMessage(`Welcome Musfi! Connecting to Waleed's room #${hashRoom}...`);
           initPeerSession(hashRoom, false);
         } else {
           const freshRoom = generateRoomCode(6);
+          setIdentity('waleed', false);
           startNewGame('medium', false, 'coop');
-          appendSystemMessage('Room created! Click "Copy Invite Link" and send it to your friend.');
+          appendSystemMessage('Welcome Waleed! Room created — copy the invite link and send it to Musfi.');
           initPeerSession(freshRoom, true);
         }
       }
