@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WalFi — Waleed &amp; Musfi Watchparty</title>
+  <title>WalFi — Private Sudoku &amp; Voice Watchparty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -65,15 +65,15 @@
 
     /* Premium Matte Tactile Surface Finish */
     .matte-panel {
-      background-color: rgb(var(--bg-panel-rgb) / 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: rgb(var(--bg-panel-rgb) / 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
       transition: background-color 0.4s ease, border-color 0.35s ease;
     }
 
     .matte-card {
-      background-color: rgb(var(--bg-cell-rgb) / 0.9);
+      background-color: rgb(var(--bg-cell-rgb) / 0.92);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 8px rgba(0, 0, 0, 0.28);
       transition: background-color 0.35s ease, border-color 0.3s ease;
     }
@@ -164,8 +164,11 @@
       box-shadow: inset 0 0 0 2px rgb(var(--accent-self-rgb));
       z-index: 2;
     }
+    .sudoku-cell.conflict-peer {
+      background-color: rgb(var(--accent-error-rgb) / 0.1);
+    }
     .sudoku-cell.error-cell {
-      background-color: rgb(var(--accent-error-rgb) / 0.16) !important;
+      background-color: rgb(var(--accent-error-rgb) / 0.18) !important;
     }
 
     /* Friend Cursor Indicator (Co-op mode) */
@@ -284,10 +287,87 @@
   <div id="reactionContainer"></div>
 
   <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
     <div id="toastContent" class="matte-panel border border-borderSubtle text-textPrimary px-4 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">
       <span id="toastDot" class="w-2 h-2 rounded-full bg-accentSelf"></span>
       <span id="toastText">Notification</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WATCHPARTY ROOM ENTRY / LOBBY GATE OVERLAY                -->
+  <!-- ========================================================= -->
+  <div id="roomEntryOverlay" class="fixed inset-0 z-50 bg-bgMain/82 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="matte-panel border border-borderSubtle rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-accentSelf/15 border border-accentSelf/35 flex items-center justify-center text-accentSelf">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold tracking-tight text-textPrimary">WalFi Watchparty</h2>
+            <p class="text-xs text-textMuted">Private Sudoku, Live Chat &amp; Voice</p>
+          </div>
+        </div>
+
+        <!-- Room Invite Badge (Shown when opened via WhatsApp link) -->
+        <span id="entryRoomBadge" class="hidden text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-accentFriend/15 border border-accentFriend/40 text-accentFriend">
+          Room #------
+        </span>
+      </div>
+
+      <!-- Entry Form -->
+      <form id="entryForm" class="flex flex-col gap-4">
+        <div>
+          <label for="entryNameInput" class="block text-xs font-semibold text-textMuted uppercase tracking-wider mb-1.5">
+            Your Display Name
+          </label>
+          <input
+            id="entryNameInput"
+            type="text"
+            maxlength="16"
+            required
+            placeholder="Enter your name..."
+            class="w-full bg-bgCell border border-borderSubtle focus:border-accentSelf focus:outline-none rounded-xl px-4 py-3 text-sm font-medium text-textPrimary placeholder-textMuted transition"
+          />
+        </div>
+
+        <!-- Primary Action (Join Room if link has #room, otherwise Create Room) -->
+        <button id="entryPrimaryBtn" type="submit" class="w-full py-3 px-4 rounded-xl bg-accentSelf text-bgMain font-bold text-sm hover:opacity-95 transition cursor-pointer shadow-lg active:scale-[0.99]">
+          Create New Room
+        </button>
+
+        <!-- Join with Code Option (Shown when no #room is in URL) -->
+        <div id="entryJoinCodeSection" class="pt-2 border-t border-borderSubtle/70 flex flex-col gap-2.5">
+          <span class="text-[11px] text-textMuted text-center">Already have a room code?</span>
+          <div class="flex items-center gap-2">
+            <input
+              id="entryCodeInput"
+              type="text"
+              maxlength="12"
+              placeholder="e.g. K7M9P2"
+              class="flex-1 bg-bgCell border border-borderSubtle focus:border-accentFriend focus:outline-none rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase text-textPrimary placeholder-textMuted"
+            />
+            <button id="entryJoinCodeBtn" type="button" class="px-4 py-2.5 rounded-xl matte-card hover:bg-borderSubtle/70 border border-borderSubtle text-xs font-semibold text-textPrimary transition cursor-pointer">
+              Join Room
+            </button>
+          </div>
+        </div>
+
+        <!-- Switch to Fresh Room Option (Shown when opened via #room invite link) -->
+        <div id="entryCreateFreshSection" class="hidden pt-1 text-center">
+          <button id="entryCreateFreshBtn" type="button" class="text-xs text-textMuted hover:text-textPrimary underline underline-offset-4 transition cursor-pointer">
+            Or create a brand new room instead
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -330,13 +410,13 @@
               />
             </div>
 
-            <button id="roomCodePill" title="Click to join a different room code" class="text-xs font-mono px-2 py-0.5 rounded-md matte-panel border border-borderSubtle text-textMuted hover:text-textPrimary hover:border-accentSelf/50 transition cursor-pointer">
+            <button id="roomCodePill" title="Click to switch or join a different room" class="text-xs font-mono px-2 py-0.5 rounded-md matte-panel border border-borderSubtle text-textMuted hover:text-textPrimary hover:border-accentSelf/50 transition cursor-pointer">
               #------
             </button>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400/90 animate-pulse"></span>
-            <span id="statusText" class="text-xs text-textMuted">Solo · Waiting for Musfi</span>
+            <span id="statusText" class="text-xs text-textMuted">Waiting in lobby...</span>
           </div>
         </div>
       </div>
@@ -495,7 +575,7 @@
           </svg>
           <span id="copyInviteText">Copy Invite Link</span>
         </button>
-        <button id="openJoinModalBtn" title="Enter a Friend's Room Code" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
+        <button id="openJoinModalBtn" title="Switch or Join Another Room" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
           </svg>
@@ -551,7 +631,7 @@
 
       <!-- Mobile Autoplay Safeguard Banner -->
       <button id="unlockAudioBtn" class="hidden w-full py-2 px-3 rounded-xl bg-accentFriend/20 hover:bg-accentFriend/30 border border-accentFriend/50 text-accentFriend text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer animate-pulse">
-        <span id="unlockAudioLabel">🔊 Tap to Hear Musfi's Voice</span>
+        <span id="unlockAudioLabel">🔊 Tap to Hear Partner's Voice</span>
       </button>
     </div>
 
@@ -601,12 +681,12 @@
   </aside>
 
   <!-- ========================================================= -->
-  <!-- MANUAL JOIN ROOM MODAL (Fallback Popover)                 -->
+  <!-- MANUAL JOIN / SWITCH ROOM MODAL                           -->
   <!-- ========================================================= -->
-  <div id="joinModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="joinModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
     <div class="matte-panel border border-borderSubtle rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-textPrimary">Join Room</h3>
+        <h3 class="text-base font-bold text-textPrimary">Switch or Join Room</h3>
         <button id="closeJoinModalBtn" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -614,7 +694,7 @@
         </button>
       </div>
       <p class="text-xs text-textMuted mb-4 leading-relaxed">
-        Paste the invite link or type the 6-character room code shown at the top of the other screen.
+        Paste the WhatsApp invite link or type the 6-character room code shown at the top of the other screen.
       </p>
       <form id="joinRoomForm" class="flex flex-col gap-3">
         <input
@@ -746,12 +826,14 @@
       ];
 
       const STORAGE_KEYS = {
-        themeId: 'walfi_matte_theme_v2',
-        customName: 'walfi_player_name_v2'
+        themeId: 'walfi_matte_theme_v3',
+        customName: 'walfi_player_name_v3',
+        tabSession: 'walfi_tab_session_v1',
+        roomSnapshotPrefix: 'walfi_room_snap_v1_'
       };
 
       const state = {
-        // Player Display Names (Editable anytime during game)
+        // Player Display Names (Editable on entry & anytime during game)
         selfName: 'Waleed',
         friendName: 'Musfi',
 
@@ -759,17 +841,22 @@
         themeIndex: 0,
 
         // Room & P2P Role
+        hasEnteredRoom: false,
+        justJoinedRoom: false,
         roomCode: '',
-        slot: 1, // 1 = Host slot, 2 = Guest slot
+        mySlot: 1, // 1 = primary slot, 2 = secondary slot, 3 = overflow slot
         peer: null,
         conn: null,
-        discoveryTimer: null,
-        connecting: false,
+        dialTimer: null,
+        heartbeatTimer: null,
+        lastPartnerSeenAt: 0,
+        ackRetryTimer: null,
         broadcastChannel: null,
         sandboxRestricted: false,
         isConnected: false,
 
         // Sudoku Game State
+        gameId: '',
         gameMode: 'coop', // 'coop' (Together) | 'race' (Against)
         difficulty: 'medium',
         givens: Array(81).fill(0),
@@ -790,9 +877,10 @@
         friendMistakes: 0,
         friendFinishedTime: null,
 
-        // Voice Chat State
+        // Voice Chat State (Separate outgoing & incoming calls so two-way voice never collides)
         localStream: null,
-        mediaCall: null,
+        outgoingCall: null,
+        incomingCall: null,
         voiceEnabled: false,
         deafened: false,
         remoteVoiceEnabled: false,
@@ -804,6 +892,16 @@
       // ---------------------------------------------------------
       const els = {
         ambientCanvas: document.getElementById('ambientCanvas'),
+        roomEntryOverlay: document.getElementById('roomEntryOverlay'),
+        entryRoomBadge: document.getElementById('entryRoomBadge'),
+        entryForm: document.getElementById('entryForm'),
+        entryNameInput: document.getElementById('entryNameInput'),
+        entryPrimaryBtn: document.getElementById('entryPrimaryBtn'),
+        entryJoinCodeSection: document.getElementById('entryJoinCodeSection'),
+        entryCodeInput: document.getElementById('entryCodeInput'),
+        entryJoinCodeBtn: document.getElementById('entryJoinCodeBtn'),
+        entryCreateFreshSection: document.getElementById('entryCreateFreshSection'),
+        entryCreateFreshBtn: document.getElementById('entryCreateFreshBtn'),
         sudokuGrid: document.getElementById('sudokuGrid'),
         numberPad: document.getElementById('numberPad'),
         selfNamePill: document.getElementById('selfNamePill'),
@@ -875,7 +973,7 @@
       };
 
       // ---------------------------------------------------------
-      // 3. GENERAL UTILITIES (TIME, CLIPBOARD, TOAST, AUDIO CHIME)
+      // 3. GENERAL UTILITIES (TIME, CLIPBOARD, TOAST, AUDIO UNLOCK)
       // ---------------------------------------------------------
       function generateRoomCode(length = 6) {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -884,6 +982,10 @@
           result += chars.charAt(Math.floor(Math.random() * chars.length));
         }
         return result;
+      }
+
+      function generateGameId() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
       }
 
       function formatTime(totalSeconds) {
@@ -895,6 +997,49 @@
       function getCurrentTimeLabel() {
         const now = new Date();
         return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function saveRoomSnapshot() {
+        if (!state.roomCode || !state.gameId) return;
+        try {
+          const snapshot = {
+            savedAt: Date.now(),
+            gameId: state.gameId,
+            gameMode: state.gameMode,
+            difficulty: state.difficulty,
+            givens: state.givens,
+            solution: state.solution,
+            board: state.board,
+            notes: state.notes,
+            mistakes: state.mistakes,
+            elapsedSeconds: state.elapsedSeconds,
+            isSolved: state.isSolved,
+            themeId: MATTE_THEMES[state.themeIndex].id
+          };
+          localStorage.setItem(
+            `${STORAGE_KEYS.roomSnapshotPrefix}${state.roomCode}`,
+            JSON.stringify(snapshot)
+          );
+        } catch (_) {}
+      }
+
+      function loadRoomSnapshot(roomCode) {
+        if (!roomCode) return null;
+        try {
+          const raw = localStorage.getItem(`${STORAGE_KEYS.roomSnapshotPrefix}${roomCode}`);
+          if (!raw) return null;
+          const snap = JSON.parse(raw);
+          // Expire snapshots older than 12 hours
+          if (!snap || !snap.gameId || Date.now() - (snap.savedAt || 0) > 12 * 60 * 60 * 1000) {
+            return null;
+          }
+          if (!Array.isArray(snap.givens) || snap.givens.length !== 81) return null;
+          if (!Array.isArray(snap.solution) || snap.solution.length !== 81) return null;
+          if (!Array.isArray(snap.board) || snap.board.length !== 81) return null;
+          return snap;
+        } catch (_) {
+          return null;
+        }
       }
 
       function getShareableInviteUrl() {
@@ -939,6 +1084,21 @@
           els.toastBanner.classList.remove('opacity-100', 'translate-y-0');
           els.toastBanner.classList.add('opacity-0', '-translate-y-2');
         }, 2600);
+      }
+
+      function unlockBrowserAudioOnGesture() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+            if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+          }
+          if (els.remoteAudio) {
+            els.remoteAudio.muted = state.deafened;
+            const p = els.remoteAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (_) {}
       }
 
       function playSoftChime(freq = 587.33) {
@@ -1154,6 +1314,12 @@
         if (saveLocal) {
           try {
             localStorage.setItem(STORAGE_KEYS.customName, cleaned);
+            if (state.roomCode) {
+              sessionStorage.setItem(
+                STORAGE_KEYS.tabSession,
+                JSON.stringify({ roomCode: state.roomCode, selfName: cleaned })
+              );
+            }
           } catch (_) {}
         }
         applyPlayerNamesUI();
@@ -1200,10 +1366,12 @@
         const boxCol = Math.floor(col / 3) * 3;
 
         for (let i = 0; i < 9; i++) {
-          if (board[row * 9 + i] === num) return false;
-          if (board[i * 9 + col] === num) return false;
+          const rIdx = row * 9 + i;
+          const cIdx = i * 9 + col;
           const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
-          if (board[bIdx] === num) return false;
+          if (rIdx !== idx && board[rIdx] === num) return false;
+          if (cIdx !== idx && board[cIdx] === num) return false;
+          if (bIdx !== idx && board[bIdx] === num) return false;
         }
         return true;
       }
@@ -1355,6 +1523,21 @@
         els.friendRaceFill.style.width = `${friendPct}%`;
       }
 
+      function getPeerIndices(idx) {
+        const peers = new Set();
+        const row = Math.floor(idx / 9);
+        const col = idx % 9;
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+        for (let i = 0; i < 9; i++) {
+          peers.add(row * 9 + i);
+          peers.add(i * 9 + col);
+          peers.add((boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3)));
+        }
+        peers.delete(idx);
+        return peers;
+      }
+
       function renderBoard() {
         if (cellElements.length === 0) return;
 
@@ -1365,6 +1548,24 @@
         const selBox = selectedIdx !== null ? Math.floor(selRow / 3) * 3 + Math.floor(selCol / 3) : -1;
 
         const digitCounts = Array(10).fill(0);
+        const conflictPeerSet = new Set();
+
+        // Find any duplicate rule violations across rows, cols, and boxes
+        for (let i = 0; i < 81; i++) {
+          const val = state.board[i];
+          if (val >= 1 && val <= 9) {
+            if (val === state.solution[i]) {
+              digitCounts[val]++;
+            }
+            if (!isValidPlacement(state.board, i, val)) {
+              for (const pIdx of getPeerIndices(i)) {
+                if (state.board[pIdx] === val) {
+                  conflictPeerSet.add(pIdx);
+                }
+              }
+            }
+          }
+        }
 
         for (let i = 0; i < 81; i++) {
           const cell = cellElements[i];
@@ -1374,11 +1575,7 @@
           const col = i % 9;
           const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
 
-          if (val >= 1 && val <= 9 && val === state.solution[i]) {
-            digitCounts[val]++;
-          }
-
-          cell.classList.remove('selected-self', 'peer-highlight', 'same-number', 'error-cell');
+          cell.classList.remove('selected-self', 'peer-highlight', 'same-number', 'error-cell', 'conflict-peer');
 
           if (i === selectedIdx) {
             cell.classList.add('selected-self');
@@ -1394,6 +1591,8 @@
           const isWrong = val !== 0 && !given && val !== state.solution[i];
           if (isWrong) {
             cell.classList.add('error-cell');
+          } else if (conflictPeerSet.has(i)) {
+            cell.classList.add('conflict-peer');
           }
 
           cell.innerHTML = '';
@@ -1476,12 +1675,12 @@
       }
 
       // ---------------------------------------------------------
-      // 7. GAMEPLAY ACTIONS & SYNCHRONIZATION
+      // 7. GAMEPLAY ACTIONS & RELIABLE SYNCHRONIZATION
       // ---------------------------------------------------------
       function startTimer() {
         stopTimer();
         state.timerInterval = setInterval(() => {
-          if (!state.isSolved) {
+          if (!state.isSolved && state.hasEnteredRoom) {
             state.elapsedSeconds++;
             els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
           }
@@ -1499,6 +1698,7 @@
         if (state.gameMode !== 'race') return;
         sendP2PMessage({
           type: 'RACE_PROGRESS',
+          gameId: state.gameId,
           correctCount: getCorrectFilledCount(),
           mistakes: state.mistakes,
           solved: state.isSolved,
@@ -1507,6 +1707,7 @@
       }
 
       function startNewGame(diff = state.difficulty, broadcast = true, mode = state.gameMode) {
+        state.gameId = generateGameId();
         state.difficulty = diff;
         state.gameMode = mode;
         const { givens, solution } = generatePuzzle(diff);
@@ -1527,15 +1728,29 @@
         els.timerDisplay.textContent = '00:00';
         renderBoard();
         startTimer();
+        saveRoomSnapshot();
 
         if (broadcast) {
-          sendP2PMessage({
+          state.justJoinedRoom = false;
+          const newGamePacket = {
             type: 'NEW_GAME',
+            gameId: state.gameId,
             gameMode: state.gameMode,
             difficulty: state.difficulty,
             givens: state.givens,
             solution: state.solution
-          });
+          };
+          sendP2PMessage(newGamePacket);
+
+          // Automatic reliability retry if partner ACK hasn't arrived within 1.2s
+          clearTimeout(state.ackRetryTimer);
+          const sentGameId = state.gameId;
+          state.ackRetryTimer = setTimeout(() => {
+            if (state.isConnected && state.gameId === sentGameId) {
+              sendP2PMessage(newGamePacket);
+            }
+          }, 1200);
+
           const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
           const modeLabel = mode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
           appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board · ${modeLabel}`);
@@ -1560,18 +1775,8 @@
       }
 
       function clearPeerNotesForDigit(idx, digit) {
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxStartRow = Math.floor(row / 3) * 3;
-        const boxStartCol = Math.floor(col / 3) * 3;
-
-        for (let i = 0; i < 9; i++) {
-          const rIdx = row * 9 + i;
-          const cIdx = i * 9 + col;
-          const bIdx = (boxStartRow + Math.floor(i / 3)) * 9 + (boxStartCol + (i % 3));
-          [rIdx, cIdx, bIdx].forEach((peerIdx) => {
-            state.notes[peerIdx] = state.notes[peerIdx].filter((n) => n !== digit);
-          });
+        for (const peerIdx of getPeerIndices(idx)) {
+          state.notes[peerIdx] = state.notes[peerIdx].filter((n) => n !== digit);
         }
       }
 
@@ -1591,9 +1796,11 @@
             state.notes[idx] = [...existing, num].sort((a, b) => a - b);
           }
           renderBoard();
+          saveRoomSnapshot();
           if (state.gameMode === 'coop') {
             sendP2PMessage({
               type: 'CELL_UPDATE',
+              gameId: state.gameId,
               idx,
               val: 0,
               notes: state.notes[idx],
@@ -1613,6 +1820,7 @@
         }
 
         renderBoard();
+        saveRoomSnapshot();
 
         const span = cellElements[idx].querySelector('span');
         if (span) span.classList.add('digit-pop');
@@ -1620,6 +1828,7 @@
         if (state.gameMode === 'coop') {
           sendP2PMessage({
             type: 'CELL_UPDATE',
+            gameId: state.gameId,
             idx,
             val: num,
             allNotes: state.notes,
@@ -1627,7 +1836,7 @@
           });
         }
 
-        checkVictory();
+        checkVictory(true);
         broadcastRaceProgress();
       }
 
@@ -1641,10 +1850,12 @@
         state.board[idx] = 0;
         state.notes[idx] = [];
         renderBoard();
+        saveRoomSnapshot();
 
         if (state.gameMode === 'coop') {
           sendP2PMessage({
             type: 'CELL_UPDATE',
+            gameId: state.gameId,
             idx,
             val: 0,
             notes: [],
@@ -1661,20 +1872,15 @@
         state.board = prev.board;
         state.notes = prev.notes;
         renderBoard();
+        saveRoomSnapshot();
 
         if (state.gameMode === 'coop') {
           sendP2PMessage({
-            type: 'SYNC_STATE',
-            gameMode: state.gameMode,
-            difficulty: state.difficulty,
-            givens: state.givens,
-            solution: state.solution,
+            type: 'BOARD_SYNC',
+            gameId: state.gameId,
             board: state.board,
             notes: state.notes,
-            mistakes: state.mistakes,
-            elapsedSeconds: state.elapsedSeconds,
-            isSolved: state.isSolved,
-            themeId: MATTE_THEMES[state.themeIndex].id
+            mistakes: state.mistakes
           });
         } else {
           broadcastRaceProgress();
@@ -1697,6 +1903,7 @@
         state.notes[targetIdx] = [];
         clearPeerNotesForDigit(targetIdx, correctNum);
         renderBoard();
+        saveRoomSnapshot();
 
         const span = cellElements[targetIdx].querySelector('span');
         if (span) span.classList.add('digit-pop');
@@ -1704,6 +1911,7 @@
         if (state.gameMode === 'coop') {
           sendP2PMessage({
             type: 'CELL_UPDATE',
+            gameId: state.gameId,
             idx: targetIdx,
             val: correctNum,
             allNotes: state.notes,
@@ -1712,7 +1920,7 @@
         }
 
         showToast('Hint placed!', 'self');
-        checkVictory();
+        checkVictory(true);
         broadcastRaceProgress();
       }
 
@@ -1721,10 +1929,11 @@
         renderBoard();
       }
 
-      function checkVictory() {
+      function checkVictory(isLocalMove = true) {
         for (let i = 0; i < 81; i++) {
           if (state.board[i] !== state.solution[i]) return false;
         }
+        if (state.isSolved) return true;
 
         state.isSolved = true;
         stopTimer();
@@ -1748,7 +1957,10 @@
         els.winTimeLabel.textContent = formatTime(state.elapsedSeconds);
         els.winMistakesLabel.textContent = String(state.mistakes);
         els.victoryOverlay.classList.remove('hidden');
-        appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
+
+        if (isLocalMove) {
+          appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
+        }
         return true;
       }
 
@@ -1808,7 +2020,7 @@
       }
 
       // ---------------------------------------------------------
-      // 9. WEBRTC VOICE CHAT & SPEAKING INDICATOR
+      // 9. TWO-WAY WEBRTC VOICE CHAT (MAC & PHONE COMPATIBLE)
       // ---------------------------------------------------------
       function setupAudioAnalyser(stream, cardElement, activeClass) {
         try {
@@ -1827,6 +2039,7 @@
           function monitorVolume() {
             if (!stream.active) {
               cardElement.classList.remove(activeClass);
+              try { source.disconnect(); } catch (_) {}
               return;
             }
             analyser.getByteFrequencyData(dataArray);
@@ -1835,7 +2048,7 @@
             const avg = sum / dataArray.length;
 
             const trackEnabled = stream.getAudioTracks().some((t) => t.enabled);
-            if (trackEnabled && avg > 16) {
+            if (trackEnabled && avg > 14) {
               cardElement.classList.add(activeClass);
             } else {
               cardElement.classList.remove(activeClass);
@@ -1866,7 +2079,34 @@
         setupAudioAnalyser(remoteStream, els.friendVoiceCard, 'speaking-friend');
       }
 
+      function getPartnerPeerId() {
+        if (state.conn && state.conn.peer) return state.conn.peer;
+        return state.mySlot === 1 ? `walfi-${state.roomCode}-2` : `walfi-${state.roomCode}-1`;
+      }
+
+      function initiateOutgoingVoiceCall() {
+        if (!state.peer || !state.localStream || !state.isConnected) return;
+        const targetId = getPartnerPeerId();
+        try {
+          if (state.outgoingCall) {
+            try { state.outgoingCall.close(); } catch (_) {}
+          }
+          const call = state.peer.call(targetId, state.localStream);
+          if (!call) return;
+          state.outgoingCall = call;
+
+          call.on('stream', (remoteStream) => {
+            attachRemoteAudioStream(remoteStream);
+          });
+          call.on('close', () => {
+            if (state.outgoingCall === call) state.outgoingCall = null;
+          });
+        } catch (_) {}
+      }
+
       async function toggleVoiceChat() {
+        unlockBrowserAudioOnGesture();
+
         if (state.localStream) {
           state.voiceEnabled = !state.voiceEnabled;
           state.localStream.getAudioTracks().forEach((track) => {
@@ -1876,14 +2116,14 @@
           updateSelfVoiceUI();
           sendP2PMessage({ type: 'VOICE_STATUS', active: state.voiceEnabled });
 
-          if (state.voiceEnabled && state.isConnected && !state.mediaCall && state.peer && state.conn) {
-            initiateVoiceCall(state.conn.peer);
+          if (state.voiceEnabled && state.isConnected && !state.outgoingCall) {
+            initiateOutgoingVoiceCall();
           }
           return;
         }
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Microphone API requires HTTPS or localhost', 'error');
+          showToast('Microphone requires HTTPS (GitHub Pages)', 'error');
           return;
         }
 
@@ -1902,33 +2142,15 @@
           updateSelfVoiceUI();
           setupAudioAnalyser(stream, els.selfVoiceCard, 'speaking-self');
           sendP2PMessage({ type: 'VOICE_STATUS', active: true });
-          showToast('Microphone connected', 'self');
+          showToast('Microphone live!', 'self');
 
-          if (state.isConnected && state.peer && state.conn) {
-            initiateVoiceCall(state.conn.peer);
+          if (state.isConnected) {
+            initiateOutgoingVoiceCall();
           }
         } catch (err) {
           showToast('Microphone permission denied', 'error');
-          appendSystemMessage('Could not access microphone. Check browser permissions.');
+          appendSystemMessage('Microphone access was blocked. Please allow mic permission in browser settings.');
         }
-      }
-
-      function initiateVoiceCall(remotePeerId) {
-        if (!state.peer || !state.localStream) return;
-        try {
-          if (state.mediaCall) {
-            try { state.mediaCall.close(); } catch (_) {}
-          }
-          const call = state.peer.call(remotePeerId, state.localStream);
-          if (!call) return;
-          state.mediaCall = call;
-          call.on('stream', (remoteStream) => {
-            attachRemoteAudioStream(remoteStream);
-          });
-          call.on('close', () => {
-            if (state.mediaCall === call) state.mediaCall = null;
-          });
-        } catch (_) {}
       }
 
       function updateSelfVoiceUI() {
@@ -1970,7 +2192,7 @@
         const friendName = getFriendName();
         if (connected) {
           els.statusDot.className = 'w-2 h-2 rounded-full bg-accentSelf';
-          els.statusText.textContent = `Connected with ${friendName}`;
+          els.statusText.textContent = `Live with ${friendName}`;
           els.statusText.className = 'text-xs text-accentSelf font-medium';
           els.friendVoiceCard.classList.remove('opacity-65');
           els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Voice Active' : 'Connected (Mic Off)';
@@ -1988,7 +2210,7 @@
           state.friendCell = null;
           state.remoteVoiceEnabled = false;
           els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400/90 animate-pulse';
-          els.statusText.textContent = `Solo · Waiting for ${friendName} (#${state.roomCode})`;
+          els.statusText.textContent = `Waiting for partner · #${state.roomCode}`;
           els.statusText.className = 'text-xs text-textMuted';
           els.friendVoiceCard.classList.add('opacity-65');
           els.friendVoiceCard.classList.remove('speaking-friend');
@@ -2016,6 +2238,7 @@
         return {
           type: 'SYNC_STATE',
           name: state.selfName,
+          gameId: state.gameId,
           gameMode: state.gameMode,
           difficulty: state.difficulty,
           givens: state.givens,
@@ -2031,11 +2254,43 @@
 
       function handleIncomingP2PData(data) {
         if (!data || typeof data !== 'object') return;
+        state.lastPartnerSeenAt = Date.now();
 
         switch (data.type) {
+          case 'PING':
+            sendP2PMessage({ type: 'PONG' });
+            break;
+
+          case 'PONG':
+            if (!state.isConnected) updateConnectionUI(true);
+            break;
+
+          case 'HELLO_SYNC': {
+            if (data.name && typeof data.name === 'string') {
+              const cleanPartnerName = data.name.trim().slice(0, 16);
+              if (cleanPartnerName && cleanPartnerName !== state.friendName) {
+                state.friendName = cleanPartnerName;
+                applyPlayerNamesUI();
+              }
+            }
+
+            // If we just joined/refreshed into the room, adopt the partner's live ongoing board!
+            if (state.justJoinedRoom && data.hasActiveGame) {
+              sendP2PMessage({ type: 'SYNC_REQUEST' });
+            } else if (!state.justJoinedRoom && state.gameId) {
+              // We were already in the room playing -> push our authoritative board to the refreshed partner!
+              sendP2PMessage(buildFullSyncPayload());
+              if (state.gameMode === 'race') {
+                broadcastRaceProgress();
+              }
+            }
+            break;
+          }
+
           case 'THEME_SYNC':
             if (data.themeId) {
               applyThemeById(data.themeId, false);
+              saveRoomSnapshot();
               const t = MATTE_THEMES[state.themeIndex];
               if (t) showToast(`${getFriendName()} switched theme to ${t.name}`, 'friend');
             }
@@ -2065,7 +2320,8 @@
             }
             break;
 
-          case 'SYNC_STATE':
+          case 'SYNC_STATE': {
+            state.justJoinedRoom = false;
             if (data.name && typeof data.name === 'string') {
               state.friendName = data.name.trim().slice(0, 16) || state.friendName;
               applyPlayerNamesUI();
@@ -2073,25 +2329,37 @@
             if (data.themeId) {
               applyThemeById(data.themeId, false);
             }
+
+            const sameRaceBoard =
+              data.gameMode === 'race' &&
+              state.gameMode === 'race' &&
+              data.gameId &&
+              data.gameId === state.gameId;
+
+            state.gameId = data.gameId || state.gameId;
             state.gameMode = data.gameMode || 'coop';
             state.difficulty = data.difficulty;
             state.givens = data.givens;
             state.solution = data.solution;
-            if (state.gameMode === 'race') {
-              state.board = [...data.givens];
-              state.notes = Array.from({ length: 81 }, () => []);
-              state.mistakes = 0;
-              state.isSolved = false;
-              state.friendCorrectCount = data.givens.filter((v) => v !== 0).length;
-              state.friendFinishedTime = null;
-            } else {
-              state.board = data.board;
-              state.notes = data.notes || Array.from({ length: 81 }, () => []);
-              state.mistakes = data.mistakes || 0;
-              state.isSolved = Boolean(data.isSolved);
+
+            if (!sameRaceBoard) {
+              if (state.gameMode === 'race') {
+                state.board = [...data.givens];
+                state.notes = Array.from({ length: 81 }, () => []);
+                state.mistakes = 0;
+                state.isSolved = false;
+                state.friendCorrectCount = data.givens.filter((v) => v !== 0).length;
+                state.friendFinishedTime = null;
+              } else {
+                state.board = data.board;
+                state.notes = data.notes || Array.from({ length: 81 }, () => []);
+                state.mistakes = data.mistakes || 0;
+                state.isSolved = Boolean(data.isSolved);
+              }
+              state.undoStack = [];
             }
+
             state.elapsedSeconds = data.elapsedSeconds || 0;
-            state.undoStack = [];
             els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
             if (state.isSolved) {
               els.victoryOverlay.classList.remove('hidden');
@@ -2100,9 +2368,17 @@
               startTimer();
             }
             renderBoard();
+            saveRoomSnapshot();
             break;
+          }
 
           case 'NEW_GAME': {
+            state.justJoinedRoom = false;
+            if (data.gameId && data.gameId === state.gameId) {
+              sendP2PMessage({ type: 'NEW_GAME_ACK', gameId: data.gameId });
+              return;
+            }
+            state.gameId = data.gameId || generateGameId();
             state.gameMode = data.gameMode || 'coop';
             state.difficulty = data.difficulty;
             state.givens = data.givens;
@@ -2120,12 +2396,31 @@
             els.timerDisplay.textContent = '00:00';
             renderBoard();
             startTimer();
+            saveRoomSnapshot();
+
+            sendP2PMessage({ type: 'NEW_GAME_ACK', gameId: state.gameId });
+
             const capDiff = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
             const modeText = state.gameMode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
             appendSystemMessage(`${getFriendName()} started a new ${capDiff} board · ${modeText}`);
             showToast(`${getFriendName()} started ${capDiff} (${modeText})`, 'friend');
             break;
           }
+
+          case 'NEW_GAME_ACK':
+            if (data.gameId === state.gameId) {
+              clearTimeout(state.ackRetryTimer);
+            }
+            break;
+
+          case 'BOARD_SYNC':
+            if (state.gameMode !== 'coop') return;
+            state.board = data.board;
+            state.notes = data.notes || Array.from({ length: 81 }, () => []);
+            if (typeof data.mistakes === 'number') state.mistakes = data.mistakes;
+            renderBoard();
+            saveRoomSnapshot();
+            break;
 
           case 'CELL_UPDATE':
             if (state.gameMode !== 'coop') return;
@@ -2139,7 +2434,8 @@
               state.mistakes = data.mistakes;
             }
             renderBoard();
-            checkVictory();
+            saveRoomSnapshot();
+            checkVictory(false);
             break;
 
           case 'RACE_PROGRESS':
@@ -2201,47 +2497,69 @@
       function setupDataConnection(conn) {
         if (!conn) return;
 
-        // If we already have an active open connection with this peer, ignore duplicate handshake
-        if (state.conn && state.conn.open && state.conn.peer === conn.peer && state.conn !== conn) {
-          try { conn.close(); } catch (_) {}
-          return;
-        }
-
         if (state.conn && state.conn !== conn) {
           try { state.conn.close(); } catch (_) {}
         }
-
         state.conn = conn;
-        state.connecting = false;
 
-        const onOpen = () => {
-          state.connecting = false;
-          updateConnectionUI(true);
-          appendSystemMessage(`${getFriendName()} joined the room!`);
-          showToast(`${getFriendName()} connected!`, 'friend');
-
-          sendP2PMessage({ type: 'NAME_SYNC', name: state.selfName });
-
-          // Slot 1 (host) pushes authoritative board + theme; Slot 2 requests sync
-          if (state.slot === 1) {
-            sendP2PMessage(buildFullSyncPayload());
-          } else {
-            sendP2PMessage({ type: 'SYNC_REQUEST' });
+        const handleOpen = () => {
+          if (state.dialTimer) {
+            clearInterval(state.dialTimer);
+            state.dialTimer = null;
           }
+
+          state.lastPartnerSeenAt = Date.now();
+          updateConnectionUI(true);
+          appendSystemMessage(`${getFriendName()} connected!`);
+          showToast(`Connected with ${getFriendName()}!`, 'friend');
+
+          // Announce presence & whether we just refreshed/joined vs already have the active game
+          sendP2PMessage({
+            type: 'HELLO_SYNC',
+            name: state.selfName,
+            hasActiveGame: Boolean(state.gameId),
+            justJoined: state.justJoinedRoom
+          });
+
+          // Fallback: if partner doesn't answer HELLO_SYNC within 2.5s, clear justJoinedRoom
+          setTimeout(() => {
+            state.justJoinedRoom = false;
+          }, 2500);
 
           if (state.gameMode === 'coop' && state.selectedCell !== null) {
             sendP2PMessage({ type: 'CURSOR_MOVE', cell: state.selectedCell });
           }
           if (state.localStream) {
             sendP2PMessage({ type: 'VOICE_STATUS', active: state.voiceEnabled });
-            initiateVoiceCall(conn.peer);
+            initiateOutgoingVoiceCall();
           }
+
+          // Keep-alive heartbeat & stale-tab disconnect detector
+          clearInterval(state.heartbeatTimer);
+          state.heartbeatTimer = setInterval(() => {
+            if (!state.conn || !state.conn.open) return;
+
+            // Detect abruptly refreshed/closed partner tab within ~7 seconds
+            if (state.lastPartnerSeenAt && Date.now() - state.lastPartnerSeenAt > 7500) {
+              const staleConn = state.conn;
+              state.conn = null;
+              clearInterval(state.heartbeatTimer);
+              try { staleConn.close(); } catch (_) {}
+              updateConnectionUI(false);
+              if (state.mySlot !== 1 && state.peer && !state.peer.destroyed) {
+                startSlotDialer(state.peer, state.roomCode, state.mySlot);
+              }
+              return;
+            }
+
+            sendP2PMessage({ type: 'PING' });
+          }, 3000);
         };
 
         if (conn.open) {
-          onOpen();
+          handleOpen();
         } else {
-          conn.on('open', onOpen);
+          conn.on('open', handleOpen);
         }
 
         conn.on('data', (data) => {
@@ -2249,30 +2567,32 @@
         });
 
         conn.on('close', () => {
+          clearInterval(state.heartbeatTimer);
           if (state.conn === conn) {
             state.conn = null;
           }
-          state.connecting = false;
           updateConnectionUI(false);
           appendSystemMessage(`${getFriendName()} disconnected. Waiting to reconnect...`);
+          // Automatically resume dialing available slots so refresh reconnects immediately
+          if (state.mySlot !== 1 && state.peer && !state.peer.destroyed) {
+            startSlotDialer(state.peer, state.roomCode, state.mySlot);
+          }
         });
 
         conn.on('error', () => {
-          state.connecting = false;
+          // Handled cleanly by close/dialer retry
         });
       }
 
       // ---------------------------------------------------------
-      // 11. ROOM INITIALIZATION & DUAL-SLOT AUTO-DISCOVERY
+      // 11. SELF-HEALING SLOT SIGNALING (SURVIVES ANY TAB REFRESH)
       // ---------------------------------------------------------
       function activateSandboxFallbackMode(roomCode) {
         if (state.sandboxRestricted) return;
         state.sandboxRestricted = true;
 
-        if (state.discoveryTimer) {
-          clearInterval(state.discoveryTimer);
-          state.discoveryTimer = null;
-        }
+        clearInterval(state.dialTimer);
+        clearInterval(state.heartbeatTimer);
 
         if (state.peer) {
           try { state.peer.destroy(); } catch (_) {}
@@ -2290,7 +2610,7 @@
 
         updateConnectionUI(false);
         appendSystemMessage(
-          'Preview sandbox blocks outbound WebSockets. Put this file on GitHub Pages for live P2P & voice chat!'
+          'Preview sandbox blocks outbound WebSockets. Upload this index.html to GitHub Pages for live P2P & voice chat!'
         );
       }
 
@@ -2308,42 +2628,62 @@
         }
       });
 
+      // Immediately release PeerJS slot when tab refreshes or closes
+      const cleanupOnUnload = () => {
+        try {
+          if (state.conn) state.conn.close();
+          if (state.peer) state.peer.destroy();
+        } catch (_) {}
+      };
+      window.addEventListener('beforeunload', cleanupOnUnload);
+      window.addEventListener('pagehide', cleanupOnUnload);
+
       function parseRoomFromHash() {
         const hash = window.location.hash || '';
         const match = hash.match(/room=([A-Za-z0-9]{4,12})/i);
         return match ? match[1].toUpperCase() : null;
       }
 
-      function attemptConnectToPartner(peer, targetPeerId) {
-        if (!peer || peer.destroyed || peer.disconnected || state.isConnected || state.connecting) return;
-        try {
-          state.connecting = true;
-          const conn = peer.connect(targetPeerId, {
-            reliable: true,
-            serialization: 'json'
-          });
-          setupDataConnection(conn);
-          // Safety reset in case target peer is offline and 'error' doesn't fire promptly
-          setTimeout(() => {
-            if (!state.isConnected) state.connecting = false;
-          }, 2200);
-        } catch (_) {
-          state.connecting = false;
-        }
+      function startSlotDialer(peer, roomCode, mySlot) {
+        clearInterval(state.dialTimer);
+        const slot1Id = `walfi-${roomCode}-1`;
+        const slot2Id = `walfi-${roomCode}-2`;
+        let dialToggle = 0;
+
+        const dial = () => {
+          if (!peer || peer.destroyed || peer.disconnected || state.isConnected || state.sandboxRestricted) return;
+          if (state.conn && state.conn.open) return;
+
+          // Slot 2 always dials Slot 1; Slot 3 alternates between Slot 1 & Slot 2
+          const targetId =
+            mySlot === 2
+              ? slot1Id
+              : dialToggle++ % 2 === 0
+                ? slot1Id
+                : slot2Id;
+
+          try {
+            const conn = peer.connect(targetId, {
+              reliable: true,
+              serialization: 'json'
+            });
+            setupDataConnection(conn);
+          } catch (_) {}
+        };
+
+        dial();
+        state.dialTimer = setInterval(dial, 2000);
       }
 
-      function initPeerSession(roomCode, preferredSlot = 1) {
-        if (state.discoveryTimer) {
-          clearInterval(state.discoveryTimer);
-          state.discoveryTimer = null;
-        }
+      function claimRoomSlot(roomCode, slotNumber = 1) {
+        clearInterval(state.dialTimer);
+        clearInterval(state.heartbeatTimer);
         if (state.peer) {
           try { state.peer.destroy(); } catch (_) {}
         }
 
         state.roomCode = roomCode;
-        state.slot = preferredSlot;
-        state.connecting = false;
+        state.mySlot = slotNumber;
         state.isConnected = false;
         state.sandboxRestricted = false;
         window.location.hash = `room=${roomCode}`;
@@ -2355,10 +2695,12 @@
           return;
         }
 
-        const slot1Id = `walfi-${roomCode}-slot1`;
-        const slot2Id = `walfi-${roomCode}-slot2`;
-        const myPeerId = preferredSlot === 1 ? slot1Id : preferredSlot === 2 ? slot2Id : undefined;
-        const targetPeerId = preferredSlot === 1 ? slot2Id : slot1Id;
+        const myPeerId =
+          slotNumber === 1
+            ? `walfi-${roomCode}-1`
+            : slotNumber === 2
+              ? `walfi-${roomCode}-2`
+              : `walfi-${roomCode}-3-${Math.random().toString(36).slice(2, 6)}`;
 
         let peer;
         try {
@@ -2366,7 +2708,7 @@
             debug: 0,
             config: { iceServers: ICE_SERVERS }
           });
-        } catch (err) {
+        } catch (_) {
           activateSandboxFallbackMode(roomCode);
           return;
         }
@@ -2374,13 +2716,10 @@
         state.peer = peer;
 
         peer.on('open', () => {
-          // Immediately probe partner slot and keep retrying every 2.5s until connected
-          attemptConnectToPartner(peer, targetPeerId);
-          state.discoveryTimer = setInterval(() => {
-            if (!state.isConnected && !state.sandboxRestricted) {
-              attemptConnectToPartner(peer, targetPeerId);
-            }
-          }, 2500);
+          // Slot 1 listens; Slot 2 & Slot 3 actively dial Slot 1 (eliminates dual-connect collisions)
+          if (slotNumber > 1) {
+            startSlotDialer(peer, roomCode, slotNumber);
+          }
         });
 
         peer.on('connection', (incomingConn) => {
@@ -2388,12 +2727,17 @@
         });
 
         peer.on('call', (incomingCall) => {
-          if (state.mediaCall && state.mediaCall !== incomingCall) {
-            try { state.mediaCall.close(); } catch (_) {}
+          if (state.incomingCall && state.incomingCall !== incomingCall) {
+            try { state.incomingCall.close(); } catch (_) {}
           }
-          state.mediaCall = incomingCall;
-          const answerStream = state.localStream || new MediaStream();
-          incomingCall.answer(answerStream);
+          state.incomingCall = incomingCall;
+
+          if (state.localStream) {
+            incomingCall.answer(state.localStream);
+          } else {
+            incomingCall.answer();
+          }
+
           incomingCall.on('stream', (remoteStream) => {
             attachRemoteAudioStream(remoteStream);
           });
@@ -2406,25 +2750,169 @@
         });
 
         peer.on('error', (err) => {
-          state.connecting = false;
           if (err && (err.name === 'SecurityError' || String(err.message).includes('WebSocket'))) {
             activateSandboxFallbackMode(roomCode);
             return;
           }
           if (err.type === 'unavailable-id') {
-            if (preferredSlot === 1) {
-              initPeerSession(roomCode, 2);
-            } else if (preferredSlot === 2) {
-              initPeerSession(roomCode, 3);
+            // Cascade cleanly: Slot 1 -> Slot 2 -> Slot 3 (ephemeral)
+            if (slotNumber === 1) {
+              claimRoomSlot(roomCode, 2);
+            } else if (slotNumber === 2) {
+              claimRoomSlot(roomCode, 3);
             }
           }
         });
       }
 
       // ---------------------------------------------------------
-      // 12. UI EVENT BINDINGS
+      // 12. WATCHPARTY ENTRY / LOBBY GATE & REFRESH RESTORE LOGIC
+      // ---------------------------------------------------------
+      let pendingInviteRoomCode = null;
+
+      function configureEntryScreen() {
+        pendingInviteRoomCode = parseRoomFromHash();
+        let savedName = null;
+        try {
+          savedName = localStorage.getItem(STORAGE_KEYS.customName);
+        } catch (_) {}
+
+        // If this exact browser tab refreshed while already inside this room, restore seamlessly!
+        try {
+          const rawSession = sessionStorage.getItem(STORAGE_KEYS.tabSession);
+          if (rawSession) {
+            const tabSession = JSON.parse(rawSession);
+            if (tabSession && tabSession.roomCode && (!pendingInviteRoomCode || pendingInviteRoomCode === tabSession.roomCode)) {
+              enterWatchpartyRoom(tabSession.selfName || savedName || 'Waleed', tabSession.roomCode, false, true);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        if (pendingInviteRoomCode) {
+          els.entryRoomBadge.textContent = `Room #${pendingInviteRoomCode}`;
+          els.entryRoomBadge.classList.remove('hidden');
+          els.entryPrimaryBtn.textContent = `Join Room #${pendingInviteRoomCode}`;
+          els.entryJoinCodeSection.classList.add('hidden');
+          els.entryCreateFreshSection.classList.remove('hidden');
+          els.entryNameInput.value = savedName || 'Musfi';
+        } else {
+          els.entryRoomBadge.classList.add('hidden');
+          els.entryPrimaryBtn.textContent = 'Create New Room';
+          els.entryJoinCodeSection.classList.remove('hidden');
+          els.entryCreateFreshSection.classList.add('hidden');
+          els.entryNameInput.value = savedName || 'Waleed';
+        }
+      }
+
+      function enterWatchpartyRoom(chosenName, targetRoomCode, isFreshRoom = false, isTabRefresh = false) {
+        unlockBrowserAudioOnGesture();
+
+        const cleanName = String(chosenName || '').trim().slice(0, 16) || (isFreshRoom ? 'Waleed' : 'Musfi');
+        state.selfName = cleanName;
+        state.friendName = cleanName.toLowerCase() === 'musfi' ? 'Waleed' : 'Musfi';
+        state.hasEnteredRoom = true;
+        state.justJoinedRoom = !isFreshRoom;
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.customName, cleanName);
+          sessionStorage.setItem(
+            STORAGE_KEYS.tabSession,
+            JSON.stringify({ roomCode: targetRoomCode, selfName: cleanName })
+          );
+        } catch (_) {}
+
+        els.roomEntryOverlay.classList.add('hidden');
+        applyPlayerNamesUI();
+
+        // Check if we have a saved board snapshot for this room so refreshes keep the exact board
+        const existingSnap = !isFreshRoom ? loadRoomSnapshot(targetRoomCode) : null;
+        if (existingSnap) {
+          state.gameId = existingSnap.gameId;
+          state.gameMode = existingSnap.gameMode || 'coop';
+          state.difficulty = existingSnap.difficulty || 'medium';
+          state.givens = existingSnap.givens;
+          state.solution = existingSnap.solution;
+          state.board = existingSnap.board;
+          state.notes = existingSnap.notes || Array.from({ length: 81 }, () => []);
+          state.undoStack = [];
+          state.mistakes = existingSnap.mistakes || 0;
+          state.elapsedSeconds = existingSnap.elapsedSeconds || 0;
+          state.isSolved = Boolean(existingSnap.isSolved);
+          state.friendCorrectCount = existingSnap.givens.filter((v) => v !== 0).length;
+          state.friendMistakes = 0;
+          state.friendFinishedTime = null;
+
+          if (existingSnap.themeId) {
+            applyThemeById(existingSnap.themeId, false);
+          }
+          els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
+          if (state.isSolved) {
+            els.victoryOverlay.classList.remove('hidden');
+          } else {
+            els.victoryOverlay.classList.add('hidden');
+            startTimer();
+          }
+          renderBoard();
+        } else {
+          startNewGame('medium', false, 'coop');
+        }
+
+        if (isTabRefresh) {
+          appendSystemMessage(`Reconnected to Room #${targetRoomCode} — syncing live board...`);
+        } else if (isFreshRoom) {
+          appendSystemMessage(`Welcome ${state.selfName}! Room #${targetRoomCode} is ready — tap "Copy Invite Link" and send it on WhatsApp.`);
+        } else {
+          appendSystemMessage(`Welcome ${state.selfName}! Joining Room #${targetRoomCode}...`);
+        }
+
+        // Always try Slot 1 first; if occupied, automatically cascade to Slot 2 -> Slot 3
+        claimRoomSlot(targetRoomCode, 1);
+      }
+
+      // ---------------------------------------------------------
+      // 13. UI EVENT BINDINGS
       // ---------------------------------------------------------
       function bindEvents() {
+        // Watchparty Entry Screen Form
+        els.entryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = els.entryNameInput.value.trim();
+          if (!name) {
+            els.entryNameInput.focus();
+            return;
+          }
+          if (pendingInviteRoomCode) {
+            enterWatchpartyRoom(name, pendingInviteRoomCode, false, false);
+          } else {
+            const freshCode = generateRoomCode(6);
+            enterWatchpartyRoom(name, freshCode, true, false);
+          }
+        });
+
+        // Entry Screen: Join via typed room code
+        els.entryJoinCodeBtn.addEventListener('click', () => {
+          const name = els.entryNameInput.value.trim() || 'Musfi';
+          const raw = els.entryCodeInput.value.trim();
+          const hashMatch = raw.match(/room=([A-Za-z0-9]{4,12})/i);
+          const cleanedCode = (hashMatch ? hashMatch[1] : raw.replace(/[^A-Za-z0-9]/g, '')).toUpperCase();
+          if (cleanedCode.length < 4) {
+            showToast('Enter a valid 6-character room code', 'error');
+            els.entryCodeInput.focus();
+            return;
+          }
+          enterWatchpartyRoom(name, cleanedCode, false, false);
+        });
+
+        // Entry Screen: Switch from invite link to creating a brand new room
+        els.entryCreateFreshBtn.addEventListener('click', () => {
+          pendingInviteRoomCode = null;
+          try { sessionStorage.removeItem(STORAGE_KEYS.tabSession); } catch (_) {}
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          configureEntryScreen();
+          els.entryNameInput.focus();
+        });
+
         // Click-to-Rename Self Pill & Self Voice Card
         els.selfNamePill.addEventListener('click', openInlineNameEditor);
         els.selfVoiceCard.addEventListener('click', openInlineNameEditor);
@@ -2470,22 +2958,22 @@
         els.notesBtn.addEventListener('click', toggleNotesMode);
         els.hintBtn.addEventListener('click', useHint);
 
-        // Copy Invite Link (Works on both HTTPS GitHub Pages and local file://)
+        // Copy Invite Link (Works on HTTPS GitHub Pages and local files)
         els.copyInviteBtn.addEventListener('click', () => {
           const inviteUrl = getShareableInviteUrl();
           const copied = copyTextToClipboard(inviteUrl);
           if (copied) {
-            els.copyInviteText.textContent = 'Copied!';
-            showToast(`Invite link copied (#${state.roomCode})`, 'self');
+            els.copyInviteText.textContent = 'Copied Link!';
+            showToast(`Invite link copied — paste it on WhatsApp!`, 'self');
             setTimeout(() => {
               els.copyInviteText.textContent = 'Copy Invite Link';
-            }, 2200);
+            }, 2400);
           } else {
             showToast(`Room Code: #${state.roomCode}`, 'self');
           }
         });
 
-        // Manual Join Modal controls
+        // Manual Join / Switch Room Modal controls
         const openModal = () => {
           els.manualRoomInput.value = '';
           els.joinModal.classList.remove('hidden');
@@ -2512,8 +3000,15 @@
           }
 
           closeModal();
-          appendSystemMessage(`Connecting to room #${cleanedCode}...`);
-          initPeerSession(cleanedCode, 2);
+          state.justJoinedRoom = true;
+          try {
+            sessionStorage.setItem(
+              STORAGE_KEYS.tabSession,
+              JSON.stringify({ roomCode: cleanedCode, selfName: state.selfName })
+            );
+          } catch (_) {}
+          appendSystemMessage(`Switching to room #${cleanedCode}...`);
+          claimRoomSlot(cleanedCode, 1);
         });
 
         // Voice controls
@@ -2563,6 +3058,7 @@
 
         // Keyboard Shortcuts
         document.addEventListener('keydown', (e) => {
+          if (!state.hasEnteredRoom) return;
           if (
             document.activeElement === els.chatInput ||
             document.activeElement === els.manualRoomInput ||
@@ -2616,7 +3112,7 @@
       }
 
       // ---------------------------------------------------------
-      // 13. BOOTSTRAP APPLICATION
+      // 14. BOOTSTRAP APPLICATION
       // ---------------------------------------------------------
       function init() {
         initAmbientCanvas();
@@ -2631,29 +3127,7 @@
         }
 
         bindEvents();
-
-        const hashRoom = parseRoomFromHash();
-        let savedName = null;
-        try {
-          savedName = localStorage.getItem(STORAGE_KEYS.customName);
-        } catch (_) {}
-
-        if (hashRoom) {
-          state.selfName = savedName || 'Musfi';
-          state.friendName = 'Waleed';
-          applyPlayerNamesUI();
-          startNewGame('medium', false, 'coop');
-          appendSystemMessage(`Welcome ${state.selfName}! Connecting to room #${hashRoom}...`);
-          initPeerSession(hashRoom, 2);
-        } else {
-          const freshRoom = generateRoomCode(6);
-          state.selfName = savedName || 'Waleed';
-          state.friendName = 'Musfi';
-          applyPlayerNamesUI();
-          startNewGame('medium', false, 'coop');
-          appendSystemMessage(`Welcome ${state.selfName}! Room #${freshRoom} created — copy the invite link to connect.`);
-          initPeerSession(freshRoom, 1);
-        }
+        configureEntryScreen();
       }
 
       init();
