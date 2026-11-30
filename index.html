@@ -202,36 +202,36 @@
       white-space: nowrap;
       pointer-events: none;
     }
-
-    /* Pencil Notes 3x3 Mini-grid */
-    .notes-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      width: 100%;
-      height: 100%;
-      padding: 2px;
-      pointer-events: none;
-    }
-
-    .note-digit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(8px, 1.35vw, 11px);
-      font-weight: 600;
-      color: rgb(var(--accent-notes-rgb));
-      line-height: 1;
-    }
-
-    /* Speaking Glow Animation */
+    /* Speaking Glow Animation (GPU-safe border highlight, no layout/layer flicker) */
     .speaking-self {
-      box-shadow: 0 0 0 3px rgb(var(--accent-self-rgb) / 0.55), 0 0 16px rgb(var(--accent-self-rgb) / 0.35);
       border-color: rgb(var(--accent-self-rgb)) !important;
+      background-color: rgb(var(--accent-self-rgb) / 0.12) !important;
     }
     .speaking-friend {
-      box-shadow: 0 0 0 3px rgb(var(--accent-friend-rgb) / 0.55), 0 0 16px rgb(var(--accent-friend-rgb) / 0.35);
       border-color: rgb(var(--accent-friend-rgb)) !important;
+      background-color: rgb(var(--accent-friend-rgb) / 0.12) !important;
+    }
+
+    /* Real-Time Voice Waveform Bars */
+    .voice-waveform {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+      padding-top: 2px;
+    }
+    .wave-bar {
+      width: 2.5px;
+      height: 12px;
+      border-radius: 9999px;
+      transform-origin: center;
+      transform: scaleY(0.22);
+      transition: transform 0.09s ease-out, opacity 0.2s ease;
+      will-change: transform;
+      opacity: 0.45;
+    }
+    .voice-waveform.active .wave-bar {
+      opacity: 0.95;
     }
 
     /* Floating Emoji Animation */
@@ -564,28 +564,10 @@
   <!-- RIGHT SIDEBAR: WATCHPARTY VOICE & SIDE CHAT (~30% Width)  -->
   <!-- ========================================================= -->
   <aside class="relative z-10 w-full lg:w-[360px] xl:w-[390px] matte-panel border-t lg:border-t-0 lg:border-l border-borderSubtle flex flex-col lg:h-[100dvh] shrink-0">
-    
-    <!-- Top Section: Invite & Voice Chat Card -->
-    <div class="p-4 border-b border-borderSubtle flex flex-col gap-3.5">
-      <!-- Invite Link Row -->
-      <div class="flex items-center gap-2">
-        <button id="copyInviteBtn" class="flex-1 py-2.5 px-3.5 rounded-xl bg-accentSelf/15 hover:bg-accentSelf/25 border border-accentSelf/40 text-accentSelf font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer active:scale-[0.99]">
-          <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-          </svg>
-          <span id="copyInviteText">Copy Invite Link</span>
-        </button>
-        <button id="openJoinModalBtn" title="Switch or Join Another Room" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Two Player Voice Presence Cards -->
+      <!-- Two Player Voice Presence Cards with Real-Time Audio Waveforms -->
       <div class="grid grid-cols-2 gap-2.5">
         <!-- Self Card -->
-        <div id="selfVoiceCard" title="Click to rename yourself" class="matte-card border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer hover:border-accentSelf/50">
+        <div id="selfVoiceCard" title="Click to rename yourself" class="matte-card border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-colors duration-200 cursor-pointer hover:border-accentSelf/50">
           <div id="selfVoiceAvatar" class="w-9 h-9 rounded-full bg-accentSelf/20 border border-accentSelf/40 flex items-center justify-center text-accentSelf font-bold text-sm shrink-0">
             W
           </div>
@@ -595,11 +577,20 @@
               <span class="text-[9px] uppercase tracking-wider text-textMuted shrink-0">You</span>
             </div>
             <div id="selfVoiceStatus" class="text-[11px] text-textMuted truncate">Mic Off</div>
+            <div id="selfWaveform" class="voice-waveform" aria-hidden="true">
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+              <span class="wave-bar bg-accentSelf"></span>
+            </div>
           </div>
         </div>
 
         <!-- Partner Card -->
-        <div id="friendVoiceCard" class="matte-card border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-all duration-150 opacity-65">
+        <div id="friendVoiceCard" class="matte-card border border-borderSubtle rounded-xl p-2.5 flex items-center gap-2.5 transition-colors duration-200 opacity-65">
           <div id="friendVoiceAvatar" class="w-9 h-9 rounded-full bg-accentFriend/20 border border-accentFriend/40 flex items-center justify-center text-accentFriend font-bold text-sm shrink-0">
             M
           </div>
@@ -608,20 +599,29 @@
               <span id="friendVoiceName" class="text-xs font-semibold text-textPrimary truncate">Musfi</span>
             </div>
             <div id="friendVoiceStatus" class="text-[11px] text-textMuted truncate">Not connected</div>
+            <div id="friendWaveform" class="voice-waveform" aria-hidden="true">
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+              <span class="wave-bar bg-accentFriend"></span>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Voice Controls Row -->
       <div class="flex items-center gap-2">
-        <button id="toggleVoiceBtn" class="flex-1 py-2 px-3 rounded-xl matte-card hover:bg-borderSubtle/70 border border-borderSubtle text-xs font-semibold text-textPrimary flex items-center justify-center gap-2 transition cursor-pointer">
+        <button id="toggleVoiceBtn" type="button" class="flex-1 py-2 px-3 rounded-xl matte-card hover:bg-borderSubtle/70 border border-borderSubtle text-xs font-semibold text-textPrimary flex items-center justify-center gap-2 transition-colors cursor-pointer">
           <svg id="micIcon" class="w-4 h-4 text-accentSelf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
           </svg>
           <span id="toggleVoiceLabel">Start Voice</span>
         </button>
 
-        <button id="deafenBtn" title="Mute incoming friend audio" class="py-2 px-3 rounded-xl matte-card hover:bg-borderSubtle/70 border border-borderSubtle text-xs font-semibold text-textMuted hover:text-textPrimary flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <button id="deafenBtn" type="button" title="Mute incoming friend audio" class="py-2 px-3 rounded-xl matte-card hover:bg-borderSubtle/70 border border-borderSubtle text-xs font-semibold text-textMuted hover:text-textPrimary flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
           <svg id="deafenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
@@ -725,9 +725,22 @@
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun3.l.google.com:19302' },
-        { urls: 'stun:stun4.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
       ];
 
       const CLUE_COUNTS = {
@@ -877,13 +890,17 @@
         friendMistakes: 0,
         friendFinishedTime: null,
 
-        // Voice Chat State (Separate outgoing & incoming calls so two-way voice never collides)
+        // Voice Chat State (Single bidirectional MediaConnection + track replacement)
         localStream: null,
-        outgoingCall: null,
-        incomingCall: null,
+        silentStream: null,
+        activeCall: null,
+        remoteStream: null,
+        voiceCallRetryTimer: null,
         voiceEnabled: false,
         deafened: false,
         remoteVoiceEnabled: false,
+        remoteVoiceLevel: 0,
+        lastRemoteLevelAt: 0,
         audioCtx: null
       };
 
@@ -943,10 +960,12 @@
         selfVoiceAvatar: document.getElementById('selfVoiceAvatar'),
         selfVoiceName: document.getElementById('selfVoiceName'),
         selfVoiceStatus: document.getElementById('selfVoiceStatus'),
+        selfWaveform: document.getElementById('selfWaveform'),
         friendVoiceCard: document.getElementById('friendVoiceCard'),
         friendVoiceAvatar: document.getElementById('friendVoiceAvatar'),
         friendVoiceName: document.getElementById('friendVoiceName'),
         friendVoiceStatus: document.getElementById('friendVoiceStatus'),
+        friendWaveform: document.getElementById('friendWaveform'),
         toggleVoiceBtn: document.getElementById('toggleVoiceBtn'),
         toggleVoiceLabel: document.getElementById('toggleVoiceLabel'),
         micIcon: document.getElementById('micIcon'),
@@ -1093,7 +1112,7 @@
             if (!state.audioCtx) state.audioCtx = new AudioContextClass();
             if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
           }
-          if (els.remoteAudio) {
+          if (els.remoteAudio && els.remoteAudio.srcObject) {
             els.remoteAudio.muted = state.deafened;
             const p = els.remoteAudio.play();
             if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1127,902 +1146,66 @@
       }
 
       // ---------------------------------------------------------
-      // 4. SUBTLE DYNAMIC FIREFLIES & SOFT BOKEH AMBIENT CANVAS
+      // 9. TWO-WAY WEBRTC VOICE CHAT & REAL-TIME WAVEFORMS
       // ---------------------------------------------------------
-      function initAmbientCanvas() {
-        const canvas = els.ambientCanvas;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+      const WAVE_WEIGHTS = [0.42, 0.72, 0.95, 1.0, 0.88, 0.65, 0.38];
 
-        let width = 0;
-        let height = 0;
-        let dpr = 1;
+      function renderWaveformBars(waveformEl, isActive, levelNormalized, bins = null) {
+        if (!waveformEl) return;
+        const bars = waveformEl.children;
+        waveformEl.classList.toggle('active', isActive && levelNormalized > 0.04);
 
-        function resize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          width = window.innerWidth;
-          height = window.innerHeight;
-          canvas.width = Math.floor(width * dpr);
-          canvas.height = Math.floor(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        resize();
-        window.addEventListener('resize', resize);
-
-        const glares = Array.from({ length: 5 }, (_, i) => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius: 130 + Math.random() * 140,
-          vx: (Math.random() - 0.5) * 0.14,
-          vy: (Math.random() - 0.5) * 0.14,
-          phase: i * 1.4,
-          useSecondary: i % 2 === 1
-        }));
-
-        const fireflies = Array.from({ length: 34 }, (_, i) => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: i % 4 === 0 ? 1.8 + Math.random() * 1.2 : 0.9 + Math.random() * 0.9,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: -0.06 - Math.random() * 0.16,
-          wobbleSpeed: 0.008 + Math.random() * 0.012,
-          wobbleAmp: 0.25 + Math.random() * 0.45,
-          twinkleSpeed: 0.012 + Math.random() * 0.018,
-          phase: Math.random() * Math.PI * 2,
-          isWarm: i % 3 !== 0
-        }));
-
-        let tick = 0;
-        function renderAmbient() {
-          tick++;
-          ctx.clearRect(0, 0, width, height);
-
-          const theme = MATTE_THEMES[state.themeIndex] || MATTE_THEMES[0];
-
-          for (const g of glares) {
-            g.x += g.vx;
-            g.y += g.vy;
-            if (g.x < -g.radius) g.x = width + g.radius;
-            if (g.x > width + g.radius) g.x = -g.radius;
-            if (g.y < -g.radius) g.y = height + g.radius;
-            if (g.y > height + g.radius) g.y = -g.radius;
-
-            const alpha = 0.032 + Math.sin(tick * 0.006 + g.phase) * 0.014;
-            const rgb = g.useSecondary ? theme.bokehRgb : theme.fireflyRgb;
-            const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.radius);
-            grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(4)})`);
-            grad.addColorStop(1, `rgba(${rgb}, 0)`);
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
-            ctx.fill();
+        for (let i = 0; i < bars.length; i++) {
+          let scale = 0.22;
+          if (isActive && levelNormalized > 0.03) {
+            const binBoost = bins && bins[i] !== undefined ? bins[i] : levelNormalized;
+            const combined = Math.max(levelNormalized * WAVE_WEIGHTS[i], binBoost * 0.95);
+            scale = Math.min(1.0, Math.max(0.24, 0.22 + combined * 0.92));
           }
-
-          for (const f of fireflies) {
-            f.x += f.vx + Math.sin(tick * f.wobbleSpeed + f.phase) * f.wobbleAmp * 0.25;
-            f.y += f.vy;
-
-            if (f.y < -12) {
-              f.y = height + 12;
-              f.x = Math.random() * width;
-            }
-            if (f.x < -12) f.x = width + 12;
-            if (f.x > width + 12) f.x = -12;
-
-            const pulse = 0.5 + 0.5 * Math.sin(tick * f.twinkleSpeed + f.phase);
-            const alpha = 0.05 + pulse * 0.22;
-            const rgb = f.isWarm ? theme.fireflyRgb : theme.bokehRgb;
-
-            if (f.r > 1.7) {
-              const halo = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 5);
-              halo.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.55).toFixed(3)})`);
-              halo.addColorStop(1, `rgba(${rgb}, 0)`);
-              ctx.fillStyle = halo;
-              ctx.beginPath();
-              ctx.arc(f.x, f.y, f.r * 5, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          requestAnimationFrame(renderAmbient);
+          bars[i].style.transform = `scaleY(${scale.toFixed(3)})`;
         }
-
-        requestAnimationFrame(renderAmbient);
       }
 
-      // ---------------------------------------------------------
-      // 5. MATTE THEME CYCLING (LIVE REAL-TIME SYNC) & NAMES
-      // ---------------------------------------------------------
-      function applyThemeById(themeId, broadcast = false) {
-        const idx = MATTE_THEMES.findIndex((t) => t.id === themeId);
-        state.themeIndex = idx >= 0 ? idx : 0;
-        const theme = MATTE_THEMES[state.themeIndex];
-        const root = document.documentElement;
-
-        root.style.setProperty('--bg-main-rgb', theme.bgMain);
-        root.style.setProperty('--bg-panel-rgb', theme.bgPanel);
-        root.style.setProperty('--bg-cell-rgb', theme.bgCell);
-        root.style.setProperty('--border-subtle-rgb', theme.borderSubtle);
-        root.style.setProperty('--border-strong-rgb', theme.borderStrong);
-        root.style.setProperty('--text-primary-rgb', theme.textPrimary);
-        root.style.setProperty('--text-muted-rgb', theme.textMuted);
-        root.style.setProperty('--accent-self-rgb', theme.accentSelf);
-        root.style.setProperty('--accent-friend-rgb', theme.accentFriend);
-        root.style.setProperty('--accent-notes-rgb', theme.accentNotes);
-
-        els.themeNameLabel.textContent = theme.name;
-        els.themeSwatchDot.style.backgroundColor = theme.swatch;
-
+      // Creates a silent sendrecv audio track so incoming calls always negotiate bidirectional audio
+      function getOrCreateOutboundVoiceStream() {
+        if (state.localStream && state.localStream.active) {
+          return state.localStream;
+        }
+        if (state.silentStream && state.silentStream.active) {
+          return state.silentStream;
+        }
         try {
-          localStorage.setItem(STORAGE_KEYS.themeId, theme.id);
-        } catch (_) {}
-
-        if (broadcast) {
-          sendP2PMessage({ type: 'THEME_SYNC', themeId: theme.id });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+          const dest = state.audioCtx.createMediaStreamDestination();
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          gain.gain.value = 0.00001; // Near-zero keepalive tone for WebRTC SDP sendrecv
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start();
+          state.silentStream = dest.stream;
+          return state.silentStream;
+        } catch (_) {
+          return null;
         }
       }
 
-      function cycleNextTheme() {
-        const nextIndex = (state.themeIndex + 1) % MATTE_THEMES.length;
-        const nextTheme = MATTE_THEMES[nextIndex];
-        applyThemeById(nextTheme.id, true);
-        showToast(`Theme: ${nextTheme.name}`, 'self');
-      }
-
-      function getSelfName() {
-        return state.selfName || 'Player';
-      }
-
-      function getFriendName() {
-        return state.friendName || 'Partner';
-      }
-
-      function applyPlayerNamesUI() {
-        const selfName = getSelfName();
-        const friendName = getFriendName();
-
-        els.selfNamePillText.textContent = selfName;
-        els.selfVoiceAvatar.textContent = selfName.charAt(0).toUpperCase();
-        els.selfVoiceName.textContent = selfName;
-
-        els.friendVoiceAvatar.textContent = friendName.charAt(0).toUpperCase();
-        els.friendVoiceName.textContent = friendName;
-
-        els.selfRaceName.textContent = selfName;
-        els.friendRaceName.textContent = friendName;
-
-        els.chatRoomHeaderLabel.textContent = `${selfName} & ${friendName}`;
-        els.chatInput.placeholder = `Message ${friendName}...`;
-        els.typingIndicator.textContent = `${friendName} is typing...`;
-        els.unlockAudioLabel.textContent = `🔊 Tap to Hear ${friendName}'s Voice`;
-
-        updateConnectionUI(state.isConnected);
-        renderBoard();
-      }
-
-      function setSelfName(newName, broadcast = true, saveLocal = true) {
-        const cleaned = String(newName || '').trim().slice(0, 16);
-        if (!cleaned) return;
-        state.selfName = cleaned;
-        if (saveLocal) {
-          try {
-            localStorage.setItem(STORAGE_KEYS.customName, cleaned);
-            if (state.roomCode) {
-              sessionStorage.setItem(
-                STORAGE_KEYS.tabSession,
-                JSON.stringify({ roomCode: state.roomCode, selfName: cleaned })
-              );
-            }
-          } catch (_) {}
-        }
-        applyPlayerNamesUI();
-        if (broadcast) {
-          sendP2PMessage({ type: 'NAME_SYNC', name: state.selfName });
-        }
-      }
-
-      function openInlineNameEditor() {
-        els.selfNamePill.classList.add('hidden');
-        els.selfNameInput.classList.remove('hidden');
-        els.selfNameInput.value = state.selfName;
-        els.selfNameInput.focus();
-        els.selfNameInput.select();
-      }
-
-      function commitInlineNameEditor() {
-        if (els.selfNameInput.classList.contains('hidden')) return;
-        const typed = els.selfNameInput.value.trim();
-        els.selfNameInput.classList.add('hidden');
-        els.selfNamePill.classList.remove('hidden');
-        if (typed && typed !== state.selfName) {
-          setSelfName(typed, true, true);
-          showToast(`Name updated to ${typed}`, 'self');
-        }
-      }
-
-      // ---------------------------------------------------------
-      // 6. SUDOKU GENERATOR, SOLVER & BOARD RENDERING
-      // ---------------------------------------------------------
-      function shuffleArray(arr) {
-        const copy = [...arr];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      }
-
-      function isValidPlacement(board, idx, num) {
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-
-        for (let i = 0; i < 9; i++) {
-          const rIdx = row * 9 + i;
-          const cIdx = i * 9 + col;
-          const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
-          if (rIdx !== idx && board[rIdx] === num) return false;
-          if (cIdx !== idx && board[cIdx] === num) return false;
-          if (bIdx !== idx && board[bIdx] === num) return false;
-        }
-        return true;
-      }
-
-      function fillBoardBacktrack(board) {
-        const emptyIdx = board.indexOf(0);
-        if (emptyIdx === -1) return true;
-
-        const digits = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        for (const num of digits) {
-          if (isValidPlacement(board, emptyIdx, num)) {
-            board[emptyIdx] = num;
-            if (fillBoardBacktrack(board)) return true;
-            board[emptyIdx] = 0;
+      function swapOutboundTrackOnActiveCall(newTrack) {
+        if (!state.activeCall || !state.activeCall.peerConnection || !newTrack) return false;
+        try {
+          const senders = state.activeCall.peerConnection.getSenders();
+          const audioSender = senders.find((s) => s.track && s.track.kind === 'audio') || senders[0];
+          if (audioSender && typeof audioSender.replaceTrack === 'function') {
+            audioSender.replaceTrack(newTrack);
+            return true;
           }
-        }
+        } catch (_) {}
         return false;
       }
 
-      function countSolutions(board, limit = 2) {
-        let bestIdx = -1;
-        let minCandidates = 10;
-
-        for (let i = 0; i < 81; i++) {
-          if (board[i] === 0) {
-            let count = 0;
-            for (let n = 1; n <= 9; n++) {
-              if (isValidPlacement(board, i, n)) count++;
-            }
-            if (count === 0) return 0;
-            if (count < minCandidates) {
-              minCandidates = count;
-              bestIdx = i;
-              if (count === 1) break;
-            }
-          }
-        }
-
-        if (bestIdx === -1) return 1;
-
-        let total = 0;
-        for (let n = 1; n <= 9; n++) {
-          if (isValidPlacement(board, bestIdx, n)) {
-            board[bestIdx] = n;
-            total += countSolutions(board, limit);
-            board[bestIdx] = 0;
-            if (total >= limit) return total;
-          }
-        }
-        return total;
-      }
-
-      function generatePuzzle(difficulty = 'medium') {
-        const solution = Array(81).fill(0);
-        fillBoardBacktrack(solution);
-
-        const givens = [...solution];
-        const targetClues = CLUE_COUNTS[difficulty] || 34;
-        const indices = shuffleArray(Array.from({ length: 81 }, (_, i) => i));
-        let cluesRemaining = 81;
-
-        for (const idx of indices) {
-          if (cluesRemaining <= targetClues) break;
-          const backup = givens[idx];
-          givens[idx] = 0;
-          if (countSolutions([...givens], 2) !== 1) {
-            givens[idx] = backup;
-          } else {
-            cluesRemaining--;
-          }
-        }
-
-        return { givens, solution };
-      }
-
-      const cellElements = [];
-      const padButtonElements = [];
-
-      function buildGridDOM() {
-        els.sudokuGrid.innerHTML = '';
-        cellElements.length = 0;
-
-        for (let i = 0; i < 81; i++) {
-          const row = Math.floor(i / 9);
-          const col = i % 9;
-          const cell = document.createElement('div');
-          cell.className = 'sudoku-cell';
-          cell.setAttribute('role', 'gridcell');
-          cell.dataset.index = String(i);
-
-          if (col === 2 || col === 5) cell.classList.add('border-right-thick');
-          if (row === 2 || row === 5) cell.classList.add('border-bottom-thick');
-          if (col === 8) cell.classList.add('no-border-right');
-          if (row === 8) cell.classList.add('no-border-bottom');
-
-          cell.addEventListener('click', () => selectCell(i));
-          els.sudokuGrid.appendChild(cell);
-          cellElements.push(cell);
-        }
-      }
-
-      function buildNumberPadDOM() {
-        els.numberPad.innerHTML = '';
-        padButtonElements.length = 0;
-
-        for (let num = 1; num <= 9; num++) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'py-2.5 sm:py-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle flex flex-col items-center justify-center transition cursor-pointer active:scale-95';
-          btn.innerHTML = `
-            <span class="text-base sm:text-xl font-bold text-textPrimary leading-none">${num}</span>
-            <span class="remaining-count text-[10px] text-textMuted mt-1 leading-none tabular-nums">9</span>
-          `;
-          btn.addEventListener('click', () => inputDigit(num));
-          els.numberPad.appendChild(btn);
-          padButtonElements.push(btn);
-        }
-      }
-
-      function getCorrectFilledCount() {
-        let count = 0;
-        for (let i = 0; i < 81; i++) {
-          if (state.board[i] !== 0 && state.board[i] === state.solution[i]) {
-            count++;
-          }
-        }
-        return count;
-      }
-
-      function updateRaceProgressUI() {
-        if (state.gameMode !== 'race') {
-          els.raceProgressBar.classList.add('hidden');
-          return;
-        }
-        els.raceProgressBar.classList.remove('hidden');
-
-        const initialClues = state.givens.filter((v) => v !== 0).length;
-        const totalToSolve = Math.max(1, 81 - initialClues);
-
-        const selfSolved = Math.max(0, getCorrectFilledCount() - initialClues);
-        const friendSolved = Math.max(0, state.friendCorrectCount - initialClues);
-
-        const selfPct = Math.min(100, Math.round((selfSolved / totalToSolve) * 100));
-        const friendPct = Math.min(100, Math.round((friendSolved / totalToSolve) * 100));
-
-        els.selfRacePct.textContent = `${selfPct}%`;
-        els.friendRacePct.textContent = `${friendPct}%`;
-        els.selfRaceFill.style.width = `${selfPct}%`;
-        els.friendRaceFill.style.width = `${friendPct}%`;
-      }
-
-      function getPeerIndices(idx) {
-        const peers = new Set();
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-        for (let i = 0; i < 9; i++) {
-          peers.add(row * 9 + i);
-          peers.add(i * 9 + col);
-          peers.add((boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3)));
-        }
-        peers.delete(idx);
-        return peers;
-      }
-
-      function renderBoard() {
-        if (cellElements.length === 0) return;
-
-        const selectedIdx = state.selectedCell;
-        const selectedVal = selectedIdx !== null ? state.board[selectedIdx] : 0;
-        const selRow = selectedIdx !== null ? Math.floor(selectedIdx / 9) : -1;
-        const selCol = selectedIdx !== null ? selectedIdx % 9 : -1;
-        const selBox = selectedIdx !== null ? Math.floor(selRow / 3) * 3 + Math.floor(selCol / 3) : -1;
-
-        const digitCounts = Array(10).fill(0);
-        const conflictPeerSet = new Set();
-
-        // Find any duplicate rule violations across rows, cols, and boxes
-        for (let i = 0; i < 81; i++) {
-          const val = state.board[i];
-          if (val >= 1 && val <= 9) {
-            if (val === state.solution[i]) {
-              digitCounts[val]++;
-            }
-            if (!isValidPlacement(state.board, i, val)) {
-              for (const pIdx of getPeerIndices(i)) {
-                if (state.board[pIdx] === val) {
-                  conflictPeerSet.add(pIdx);
-                }
-              }
-            }
-          }
-        }
-
-        for (let i = 0; i < 81; i++) {
-          const cell = cellElements[i];
-          const val = state.board[i];
-          const given = state.givens[i] !== 0;
-          const row = Math.floor(i / 9);
-          const col = i % 9;
-          const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
-
-          cell.classList.remove('selected-self', 'peer-highlight', 'same-number', 'error-cell', 'conflict-peer');
-
-          if (i === selectedIdx) {
-            cell.classList.add('selected-self');
-          } else if (selectedIdx !== null) {
-            if (row === selRow || col === selCol || box === selBox) {
-              cell.classList.add('peer-highlight');
-            }
-            if (selectedVal !== 0 && val === selectedVal) {
-              cell.classList.add('same-number');
-            }
-          }
-
-          const isWrong = val !== 0 && !given && val !== state.solution[i];
-          if (isWrong) {
-            cell.classList.add('error-cell');
-          } else if (conflictPeerSet.has(i)) {
-            cell.classList.add('conflict-peer');
-          }
-
-          cell.innerHTML = '';
-
-          if (val !== 0) {
-            const numSpan = document.createElement('span');
-            numSpan.textContent = String(val);
-            numSpan.className = 'text-lg sm:text-2xl font-semibold leading-none select-none';
-            if (given) {
-              numSpan.classList.add('text-textPrimary', 'font-bold');
-            } else if (isWrong) {
-              numSpan.classList.add('text-accentError');
-            } else {
-              numSpan.classList.add('text-accentSelf');
-            }
-            cell.appendChild(numSpan);
-          } else if (state.notes[i] && state.notes[i].length > 0) {
-            const notesGrid = document.createElement('div');
-            notesGrid.className = 'notes-grid';
-            for (let n = 1; n <= 9; n++) {
-              const nd = document.createElement('div');
-              nd.className = 'note-digit';
-              nd.textContent = state.notes[i].includes(n) ? String(n) : '';
-              notesGrid.appendChild(nd);
-            }
-            cell.appendChild(notesGrid);
-          }
-
-          // Render Friend's Live Cursor Ring only in Together (Co-op) mode
-          if (state.gameMode === 'coop' && state.isConnected && state.friendCell === i) {
-            const ring = document.createElement('div');
-            ring.className = 'friend-cursor-ring';
-            const badge = document.createElement('span');
-            badge.className = 'friend-cursor-badge';
-            badge.textContent = getFriendName();
-            ring.appendChild(badge);
-            cell.appendChild(ring);
-          }
-        }
-
-        // Update Number Pad remaining badges
-        for (let num = 1; num <= 9; num++) {
-          const btn = padButtonElements[num - 1];
-          const remaining = Math.max(0, 9 - digitCounts[num]);
-          const countSpan = btn.querySelector('.remaining-count');
-          countSpan.textContent = remaining === 0 ? '✓' : String(remaining);
-          btn.classList.toggle('opacity-40', remaining === 0);
-        }
-
-        // Update Mode Pills (Together vs Against)
-        document.querySelectorAll('.mode-btn').forEach((btn) => {
-          const active = btn.dataset.mode === state.gameMode;
-          btn.classList.toggle('bg-bgCell', active);
-          btn.classList.toggle('text-accentSelf', active);
-          btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-textMuted', !active);
-        });
-
-        // Update Difficulty Pills
-        document.querySelectorAll('.diff-btn').forEach((btn) => {
-          const active = btn.dataset.diff === state.difficulty;
-          btn.classList.toggle('bg-bgCell', active);
-          btn.classList.toggle('text-accentSelf', active);
-          btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-textMuted', !active);
-        });
-
-        // Update Notes Toggle Styling
-        els.notesBadge.textContent = state.notesMode ? 'ON' : 'OFF';
-        els.notesBadge.className = state.notesMode
-          ? 'text-[10px] px-1.5 py-0.2 rounded-full bg-accentNotes text-bgMain font-bold'
-          : 'text-[10px] px-1.5 py-0.2 rounded-full bg-bgCell text-textMuted font-semibold';
-        els.notesBtn.classList.toggle('border-accentNotes/60', state.notesMode);
-
-        // Update Mistakes Counter
-        els.mistakesCount.textContent = String(state.mistakes);
-        els.mistakesCount.className = state.mistakes > 0 ? 'font-semibold text-accentError' : 'font-semibold text-textPrimary';
-
-        updateRaceProgressUI();
-      }
-
-      // ---------------------------------------------------------
-      // 7. GAMEPLAY ACTIONS & RELIABLE SYNCHRONIZATION
-      // ---------------------------------------------------------
-      function startTimer() {
-        stopTimer();
-        state.timerInterval = setInterval(() => {
-          if (!state.isSolved && state.hasEnteredRoom) {
-            state.elapsedSeconds++;
-            els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
-          }
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (state.timerInterval) {
-          clearInterval(state.timerInterval);
-          state.timerInterval = null;
-        }
-      }
-
-      function broadcastRaceProgress() {
-        if (state.gameMode !== 'race') return;
-        sendP2PMessage({
-          type: 'RACE_PROGRESS',
-          gameId: state.gameId,
-          correctCount: getCorrectFilledCount(),
-          mistakes: state.mistakes,
-          solved: state.isSolved,
-          elapsedSeconds: state.elapsedSeconds
-        });
-      }
-
-      function startNewGame(diff = state.difficulty, broadcast = true, mode = state.gameMode) {
-        state.gameId = generateGameId();
-        state.difficulty = diff;
-        state.gameMode = mode;
-        const { givens, solution } = generatePuzzle(diff);
-
-        state.givens = givens;
-        state.solution = solution;
-        state.board = [...givens];
-        state.notes = Array.from({ length: 81 }, () => []);
-        state.undoStack = [];
-        state.mistakes = 0;
-        state.elapsedSeconds = 0;
-        state.isSolved = false;
-        state.friendCorrectCount = givens.filter((v) => v !== 0).length;
-        state.friendMistakes = 0;
-        state.friendFinishedTime = null;
-
-        els.victoryOverlay.classList.add('hidden');
-        els.timerDisplay.textContent = '00:00';
-        renderBoard();
-        startTimer();
-        saveRoomSnapshot();
-
-        if (broadcast) {
-          state.justJoinedRoom = false;
-          const newGamePacket = {
-            type: 'NEW_GAME',
-            gameId: state.gameId,
-            gameMode: state.gameMode,
-            difficulty: state.difficulty,
-            givens: state.givens,
-            solution: state.solution
-          };
-          sendP2PMessage(newGamePacket);
-
-          // Automatic reliability retry if partner ACK hasn't arrived within 1.2s
-          clearTimeout(state.ackRetryTimer);
-          const sentGameId = state.gameId;
-          state.ackRetryTimer = setTimeout(() => {
-            if (state.isConnected && state.gameId === sentGameId) {
-              sendP2PMessage(newGamePacket);
-            }
-          }, 1200);
-
-          const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
-          const modeLabel = mode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
-          appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board · ${modeLabel}`);
-        }
-      }
-
-      function selectCell(idx) {
-        if (idx < 0 || idx >= 81) return;
-        state.selectedCell = idx;
-        renderBoard();
-        if (state.gameMode === 'coop') {
-          sendP2PMessage({ type: 'CURSOR_MOVE', cell: idx });
-        }
-      }
-
-      function pushUndo() {
-        state.undoStack.push({
-          board: [...state.board],
-          notes: state.notes.map((n) => [...n])
-        });
-        if (state.undoStack.length > 50) state.undoStack.shift();
-      }
-
-      function clearPeerNotesForDigit(idx, digit) {
-        for (const peerIdx of getPeerIndices(idx)) {
-          state.notes[peerIdx] = state.notes[peerIdx].filter((n) => n !== digit);
-        }
-      }
-
-      function inputDigit(num) {
-        if (state.isSolved || state.selectedCell === null) return;
-        const idx = state.selectedCell;
-        if (state.givens[idx] !== 0) return;
-
-        pushUndo();
-
-        if (state.notesMode) {
-          state.board[idx] = 0;
-          const existing = state.notes[idx];
-          if (existing.includes(num)) {
-            state.notes[idx] = existing.filter((n) => n !== num);
-          } else {
-            state.notes[idx] = [...existing, num].sort((a, b) => a - b);
-          }
-          renderBoard();
-          saveRoomSnapshot();
-          if (state.gameMode === 'coop') {
-            sendP2PMessage({
-              type: 'CELL_UPDATE',
-              gameId: state.gameId,
-              idx,
-              val: 0,
-              notes: state.notes[idx],
-              mistakes: state.mistakes
-            });
-          }
-          return;
-        }
-
-        state.board[idx] = num;
-        state.notes[idx] = [];
-
-        if (num !== state.solution[idx]) {
-          state.mistakes++;
-        } else {
-          clearPeerNotesForDigit(idx, num);
-        }
-
-        renderBoard();
-        saveRoomSnapshot();
-
-        const span = cellElements[idx].querySelector('span');
-        if (span) span.classList.add('digit-pop');
-
-        if (state.gameMode === 'coop') {
-          sendP2PMessage({
-            type: 'CELL_UPDATE',
-            gameId: state.gameId,
-            idx,
-            val: num,
-            allNotes: state.notes,
-            mistakes: state.mistakes
-          });
-        }
-
-        checkVictory(true);
-        broadcastRaceProgress();
-      }
-
-      function eraseCell() {
-        if (state.isSolved || state.selectedCell === null) return;
-        const idx = state.selectedCell;
-        if (state.givens[idx] !== 0) return;
-        if (state.board[idx] === 0 && state.notes[idx].length === 0) return;
-
-        pushUndo();
-        state.board[idx] = 0;
-        state.notes[idx] = [];
-        renderBoard();
-        saveRoomSnapshot();
-
-        if (state.gameMode === 'coop') {
-          sendP2PMessage({
-            type: 'CELL_UPDATE',
-            gameId: state.gameId,
-            idx,
-            val: 0,
-            notes: [],
-            mistakes: state.mistakes
-          });
-        } else {
-          broadcastRaceProgress();
-        }
-      }
-
-      function undoMove() {
-        if (state.isSolved || state.undoStack.length === 0) return;
-        const prev = state.undoStack.pop();
-        state.board = prev.board;
-        state.notes = prev.notes;
-        renderBoard();
-        saveRoomSnapshot();
-
-        if (state.gameMode === 'coop') {
-          sendP2PMessage({
-            type: 'BOARD_SYNC',
-            gameId: state.gameId,
-            board: state.board,
-            notes: state.notes,
-            mistakes: state.mistakes
-          });
-        } else {
-          broadcastRaceProgress();
-        }
-      }
-
-      function useHint() {
-        if (state.isSolved) return;
-        let targetIdx = state.selectedCell;
-
-        if (targetIdx === null || state.board[targetIdx] === state.solution[targetIdx]) {
-          targetIdx = state.board.findIndex((val, i) => val !== state.solution[i]);
-        }
-        if (targetIdx === -1) return;
-
-        pushUndo();
-        const correctNum = state.solution[targetIdx];
-        state.selectedCell = targetIdx;
-        state.board[targetIdx] = correctNum;
-        state.notes[targetIdx] = [];
-        clearPeerNotesForDigit(targetIdx, correctNum);
-        renderBoard();
-        saveRoomSnapshot();
-
-        const span = cellElements[targetIdx].querySelector('span');
-        if (span) span.classList.add('digit-pop');
-
-        if (state.gameMode === 'coop') {
-          sendP2PMessage({
-            type: 'CELL_UPDATE',
-            gameId: state.gameId,
-            idx: targetIdx,
-            val: correctNum,
-            allNotes: state.notes,
-            mistakes: state.mistakes
-          });
-        }
-
-        showToast('Hint placed!', 'self');
-        checkVictory(true);
-        broadcastRaceProgress();
-      }
-
-      function toggleNotesMode() {
-        state.notesMode = !state.notesMode;
-        renderBoard();
-      }
-
-      function checkVictory(isLocalMove = true) {
-        for (let i = 0; i < 81; i++) {
-          if (state.board[i] !== state.solution[i]) return false;
-        }
-        if (state.isSolved) return true;
-
-        state.isSolved = true;
-        stopTimer();
-
-        if (state.gameMode === 'race') {
-          if (state.friendFinishedTime === null) {
-            els.winEmojiBadge.textContent = '🏆';
-            els.winHeading.textContent = `${getSelfName()} Won the Race!`;
-            els.winSubtext.innerHTML = `You beat ${getFriendName()} on the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board!`;
-          } else {
-            els.winEmojiBadge.textContent = '🏁';
-            els.winHeading.textContent = 'Race Complete!';
-            els.winSubtext.innerHTML = `${getFriendName()} finished in <span class="text-accentFriend font-semibold">${formatTime(state.friendFinishedTime)}</span> · Great effort!`;
-          }
-        } else {
-          els.winEmojiBadge.textContent = '🎉';
-          els.winHeading.textContent = 'Puzzle Solved!';
-          els.winSubtext.innerHTML = `${getSelfName()} &amp; ${getFriendName()} solved the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board together!`;
-        }
-
-        els.winTimeLabel.textContent = formatTime(state.elapsedSeconds);
-        els.winMistakesLabel.textContent = String(state.mistakes);
-        els.victoryOverlay.classList.remove('hidden');
-
-        if (isLocalMove) {
-          appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
-        }
-        return true;
-      }
-
-      // ---------------------------------------------------------
-      // 8. SIDE TEXT CHAT (OPPOSITE SIDES) & FLOATING REACTIONS
-      // ---------------------------------------------------------
-      function appendSystemMessage(text) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'w-full flex justify-center my-1';
-        const badge = document.createElement('span');
-        badge.className = 'text-[11px] text-textMuted bg-bgCell/75 border border-borderSubtle/70 px-3 py-1 rounded-full text-center leading-snug max-w-[90%]';
-        badge.textContent = text;
-        wrapper.appendChild(badge);
-        els.chatMessages.appendChild(wrapper);
-        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-      }
-
-      function appendChatMessage(sender, text, timeLabel = getCurrentTimeLabel()) {
-        const isSelf = sender === 'self';
-        const row = document.createElement('div');
-        row.className = isSelf
-          ? 'w-full flex flex-col items-end pl-8'
-          : 'w-full flex flex-col items-start pr-8';
-
-        const meta = document.createElement('div');
-        meta.className = `flex items-center gap-1.5 mb-1 px-1 text-[10px] text-textMuted ${
-          isSelf ? 'justify-end' : 'justify-start'
-        }`;
-        meta.textContent = isSelf
-          ? `${timeLabel} · ${getSelfName()}`
-          : `${getFriendName()} · ${timeLabel}`;
-
-        const bubble = document.createElement('div');
-        bubble.className = isSelf
-          ? 'max-w-full px-3.5 py-2 rounded-2xl rounded-br-[4px] bg-accentSelf/18 border border-accentSelf/40 text-textPrimary text-sm break-words leading-relaxed shadow-sm'
-          : 'max-w-full px-3.5 py-2 rounded-2xl rounded-bl-[4px] bg-accentFriend/18 border border-accentFriend/40 text-textPrimary text-sm break-words leading-relaxed shadow-sm';
-        bubble.textContent = text;
-
-        row.appendChild(meta);
-        row.appendChild(bubble);
-        els.chatMessages.appendChild(row);
-        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-      }
-
-      function triggerFloatingReaction(emoji, fromFriend = false) {
-        const el = document.createElement('div');
-        el.className = 'floating-reaction';
-        el.textContent = emoji;
-        const offset = Math.floor(Math.random() * 55) + 24;
-        el.style.right = `${offset}px`;
-        els.reactionContainer.appendChild(el);
-        setTimeout(() => el.remove(), 2300);
-
-        if (fromFriend) {
-          showToast(`${getFriendName()} reacted ${emoji}`, 'friend');
-        }
-      }
-
-      // ---------------------------------------------------------
-      // 9. TWO-WAY WEBRTC VOICE CHAT (MAC & PHONE COMPATIBLE)
-      // ---------------------------------------------------------
-      function setupAudioAnalyser(stream, cardElement, activeClass) {
+      function startSelfWaveformAnalyser(stream) {
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
@@ -2031,38 +1214,170 @@
 
           const source = state.audioCtx.createMediaStreamSource(stream);
           const analyser = state.audioCtx.createAnalyser();
-          analyser.fftSize = 256;
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.65;
           source.connect(analyser);
 
-          const dataArray = new Uint8Array(analyser.frequencyBinCount);
+          const freqData = new Uint8Array(analyser.frequencyBinCount);
+          const timeData = new Uint8Array(analyser.fftSize);
+          let isSpeaking = false;
+          let lastSentLevelAt = 0;
 
-          function monitorVolume() {
+          function monitorSelf() {
             if (!stream.active) {
-              cardElement.classList.remove(activeClass);
+              els.selfVoiceCard.classList.remove('speaking-self');
+              renderWaveformBars(els.selfWaveform, false, 0);
               try { source.disconnect(); } catch (_) {}
               return;
             }
-            analyser.getByteFrequencyData(dataArray);
-            let sum = 0;
-            for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-            const avg = sum / dataArray.length;
 
             const trackEnabled = stream.getAudioTracks().some((t) => t.enabled);
-            if (trackEnabled && avg > 14) {
-              cardElement.classList.add(activeClass);
-            } else {
-              cardElement.classList.remove(activeClass);
+            if (!trackEnabled) {
+              if (isSpeaking) {
+                isSpeaking = false;
+                els.selfVoiceCard.classList.remove('speaking-self');
+              }
+              renderWaveformBars(els.selfWaveform, false, 0);
+              requestAnimationFrame(monitorSelf);
+              return;
             }
-            requestAnimationFrame(monitorVolume);
+
+            analyser.getByteFrequencyData(freqData);
+            analyser.getByteTimeDomainData(timeData);
+
+            // Compute RMS time-domain amplitude + voice frequency bins
+            let sumSq = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              const v = (timeData[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / timeData.length);
+            const normLevel = Math.min(1, rms * 6.5);
+
+            // Hysteresis prevents rapid border flicker
+            if (!isSpeaking && normLevel > 0.14) {
+              isSpeaking = true;
+              els.selfVoiceCard.classList.add('speaking-self');
+            } else if (isSpeaking && normLevel < 0.07) {
+              isSpeaking = false;
+              els.selfVoiceCard.classList.remove('speaking-self');
+            }
+
+            const bins = [
+              freqData[2] / 255,
+              freqData[4] / 255,
+              freqData[6] / 255,
+              freqData[9] / 255,
+              freqData[12] / 255,
+              freqData[16] / 255,
+              freqData[22] / 255
+            ];
+            renderWaveformBars(els.selfWaveform, true, normLevel, bins);
+
+            // Stream throttled voice telemetry to partner so their friend waveform always animates smoothly
+            const now = Date.now();
+            if (state.isConnected && now - lastSentLevelAt > 110) {
+              lastSentLevelAt = now;
+              sendP2PMessage({
+                type: 'VOICE_LEVEL',
+                active: true,
+                level: Math.round(normLevel * 100)
+              });
+            }
+
+            requestAnimationFrame(monitorSelf);
           }
 
-          monitorVolume();
+          monitorSelf();
         } catch (_) {}
+      }
+
+      // Continuously animates Partner's waveform from both remote WebRTC audio & live telemetry
+      let friendWaveLoopStarted = false;
+      function ensureFriendWaveformLoop() {
+        if (friendWaveLoopStarted) return;
+        friendWaveLoopStarted = true;
+
+        let remoteAnalyser = null;
+        let remoteFreqData = null;
+        let lastAttachedStream = null;
+        let isFriendSpeaking = false;
+        let phase = 0;
+
+        function tickFriendWave() {
+          phase += 0.24;
+
+          // Attach Web Audio analyser whenever a new active remoteStream arrives
+          if (state.remoteStream && state.remoteStream !== lastAttachedStream && state.remoteStream.active) {
+            lastAttachedStream = state.remoteStream;
+            try {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (AudioContextClass) {
+                if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+                const src = state.audioCtx.createMediaStreamSource(state.remoteStream);
+                remoteAnalyser = state.audioCtx.createAnalyser();
+                remoteAnalyser.fftSize = 128;
+                remoteAnalyser.smoothingTimeConstant = 0.65;
+                src.connect(remoteAnalyser);
+                remoteFreqData = new Uint8Array(remoteAnalyser.frequencyBinCount);
+              }
+            } catch (_) {
+              remoteAnalyser = null;
+            }
+          }
+
+          let streamLevel = 0;
+          let bins = null;
+          if (remoteAnalyser && remoteFreqData && state.remoteStream && state.remoteStream.active) {
+            remoteAnalyser.getByteFrequencyData(remoteFreqData);
+            let sum = 0;
+            for (let i = 1; i < 24; i++) sum += remoteFreqData[i];
+            streamLevel = Math.min(1, (sum / 23) / 110);
+            bins = [
+              remoteFreqData[2] / 255,
+              remoteFreqData[4] / 255,
+              remoteFreqData[6] / 255,
+              remoteFreqData[9] / 255,
+              remoteFreqData[12] / 255,
+              remoteFreqData[16] / 255,
+              remoteFreqData[22] / 255
+            ];
+          }
+
+          const telemetryFresh = Date.now() - state.lastRemoteLevelAt < 500;
+          const telemetryLevel = telemetryFresh ? state.remoteVoiceLevel / 100 : 0;
+          const effectiveLevel = state.remoteVoiceEnabled ? Math.max(streamLevel, telemetryLevel) : 0;
+
+          if (!bins && effectiveLevel > 0.03) {
+            bins = WAVE_WEIGHTS.map((w, idx) =>
+              Math.min(1, effectiveLevel * w * (0.78 + 0.28 * Math.sin(phase + idx * 1.1)))
+            );
+          }
+
+          if (!isFriendSpeaking && effectiveLevel > 0.14) {
+            isFriendSpeaking = true;
+            els.friendVoiceCard.classList.add('speaking-friend');
+          } else if (isFriendSpeaking && effectiveLevel < 0.07) {
+            isFriendSpeaking = false;
+            els.friendVoiceCard.classList.remove('speaking-friend');
+          }
+
+          renderWaveformBars(els.friendWaveform, state.remoteVoiceEnabled && state.isConnected, effectiveLevel, bins);
+          requestAnimationFrame(tickFriendWave);
+        }
+
+        requestAnimationFrame(tickFriendWave);
       }
 
       function attachRemoteAudioStream(remoteStream) {
         if (!remoteStream || remoteStream.getAudioTracks().length === 0) return;
 
+        // Avoid interrupting play() if the exact same stream is already bound
+        if (state.remoteStream === remoteStream && els.remoteAudio.srcObject === remoteStream) {
+          return;
+        }
+
+        state.remoteStream = remoteStream;
         els.remoteAudio.srcObject = remoteStream;
         els.remoteAudio.muted = state.deafened;
         els.remoteAudio
@@ -2074,9 +1389,51 @@
             els.unlockAudioBtn.classList.remove('hidden');
           });
 
-        state.remoteVoiceEnabled = true;
-        els.friendVoiceStatus.textContent = 'Voice Active';
-        setupAudioAnalyser(remoteStream, els.friendVoiceCard, 'speaking-friend');
+        ensureFriendWaveformLoop();
+      }
+
+      function bindMediaCallEvents(call) {
+        if (!call) return;
+        if (state.activeCall && state.activeCall !== call) {
+          try { state.activeCall.close(); } catch (_) {}
+        }
+        state.activeCall = call;
+
+        call.on('stream', (remoteStream) => {
+          attachRemoteAudioStream(remoteStream);
+        });
+
+        call.on('close', () => {
+          if (state.activeCall === call) {
+            state.activeCall = null;
+            state.remoteStream = null;
+          }
+        });
+
+        call.on('error', () => {
+          if (state.activeCall === call) {
+            state.activeCall = null;
+          }
+        });
+
+        // Monitor ICE state for international NAT traversal & auto-recover if needed
+        if (call.peerConnection) {
+          call.peerConnection.oniceconnectionstatechange = () => {
+            const iceState = call.peerConnection.iceConnectionState;
+            if (iceState === 'failed' || iceState === 'disconnected') {
+              clearTimeout(state.voiceCallRetryTimer);
+              state.voiceCallRetryTimer = setTimeout(() => {
+                if (state.isConnected && (state.voiceEnabled || state.remoteVoiceEnabled)) {
+                  if (state.activeCall === call) {
+                    try { call.close(); } catch (_) {}
+                    state.activeCall = null;
+                  }
+                  ensureBidirectionalVoiceCall(true);
+                }
+              }, 1600);
+            }
+          };
+        }
       }
 
       function getPartnerPeerId() {
@@ -2084,23 +1441,28 @@
         return state.mySlot === 1 ? `walfi-${state.roomCode}-2` : `walfi-${state.roomCode}-1`;
       }
 
-      function initiateOutgoingVoiceCall() {
-        if (!state.peer || !state.localStream || !state.isConnected) return;
+      function ensureBidirectionalVoiceCall(forceDial = false) {
+        if (!state.peer || state.peer.destroyed || !state.isConnected) return;
+
+        // If an open call already exists, just hot-swap our mic track without re-dialing!
+        if (state.activeCall && state.activeCall.open && !forceDial) {
+          if (state.localStream) {
+            const micTrack = state.localStream.getAudioTracks()[0];
+            if (micTrack) swapOutboundTrackOnActiveCall(micTrack);
+          }
+          return;
+        }
+
+        // Prevent dual-call collision: Slot 2 (or whoever initiates when forced) places the single call
+        if (!forceDial && state.mySlot === 1 && !state.voiceEnabled) return;
+
+        const outboundStream = getOrCreateOutboundVoiceStream();
+        if (!outboundStream) return;
+
         const targetId = getPartnerPeerId();
         try {
-          if (state.outgoingCall) {
-            try { state.outgoingCall.close(); } catch (_) {}
-          }
-          const call = state.peer.call(targetId, state.localStream);
-          if (!call) return;
-          state.outgoingCall = call;
-
-          call.on('stream', (remoteStream) => {
-            attachRemoteAudioStream(remoteStream);
-          });
-          call.on('close', () => {
-            if (state.outgoingCall === call) state.outgoingCall = null;
-          });
+          const call = state.peer.call(targetId, outboundStream);
+          bindMediaCallEvents(call);
         } catch (_) {}
       }
 
@@ -2115,9 +1477,10 @@
 
           updateSelfVoiceUI();
           sendP2PMessage({ type: 'VOICE_STATUS', active: state.voiceEnabled });
-
-          if (state.voiceEnabled && state.isConnected && !state.outgoingCall) {
-            initiateOutgoingVoiceCall();
+          if (!state.voiceEnabled) {
+            sendP2PMessage({ type: 'VOICE_LEVEL', active: false, level: 0 });
+          } else if (state.isConnected) {
+            ensureBidirectionalVoiceCall(!state.activeCall);
           }
           return;
         }
@@ -2137,15 +1500,23 @@
             video: false
           });
 
+          stream.getAudioTracks().forEach((t) => {
+            t.enabled = true;
+          });
+
           state.localStream = stream;
           state.voiceEnabled = true;
           updateSelfVoiceUI();
-          setupAudioAnalyser(stream, els.selfVoiceCard, 'speaking-self');
+          startSelfWaveformAnalyser(stream);
           sendP2PMessage({ type: 'VOICE_STATUS', active: true });
           showToast('Microphone live!', 'self');
 
           if (state.isConnected) {
-            initiateOutgoingVoiceCall();
+            const micTrack = stream.getAudioTracks()[0];
+            const swapped = swapOutboundTrackOnActiveCall(micTrack);
+            if (!swapped) {
+              ensureBidirectionalVoiceCall(true);
+            }
           }
         } catch (err) {
           showToast('Microphone permission denied', 'error');
@@ -2167,6 +1538,7 @@
           els.toggleVoiceBtn.classList.remove('border-accentSelf/50', 'bg-accentSelf/15');
           els.micIcon.className = 'w-4 h-4 text-accentError';
           els.selfVoiceCard.classList.remove('speaking-self');
+          renderWaveformBars(els.selfWaveform, false, 0);
         }
       }
 
@@ -2187,6 +1559,21 @@
       // ---------------------------------------------------------
       // 10. P2P DATA CHANNEL & REAL-TIME STATE SYNCHRONIZATION
       // ---------------------------------------------------------
+      function syncFriendVoiceStatus(isActive) {
+        state.remoteVoiceEnabled = Boolean(isActive);
+        if (!state.remoteVoiceEnabled) {
+          state.remoteVoiceLevel = 0;
+          els.friendVoiceCard.classList.remove('speaking-friend');
+          renderWaveformBars(els.friendWaveform, false, 0);
+        }
+        if (state.isConnected) {
+          els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Mic Live' : 'Mic Off';
+          els.friendVoiceStatus.className = state.remoteVoiceEnabled
+            ? 'text-[11px] text-accentFriend font-medium truncate'
+            : 'text-[11px] text-textMuted truncate';
+        }
+      }
+
       function updateConnectionUI(connected) {
         state.isConnected = connected;
         const friendName = getFriendName();
@@ -2195,25 +1582,32 @@
           els.statusText.textContent = `Live with ${friendName}`;
           els.statusText.className = 'text-xs text-accentSelf font-medium';
           els.friendVoiceCard.classList.remove('opacity-65');
-          els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Voice Active' : 'Connected (Mic Off)';
+          els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Mic Live' : 'Mic Off';
+          els.friendVoiceStatus.className = state.remoteVoiceEnabled
+            ? 'text-[11px] text-accentFriend font-medium truncate'
+            : 'text-[11px] text-textMuted truncate';
         } else if (state.sandboxRestricted) {
           state.friendCell = null;
           state.remoteVoiceEnabled = false;
+          state.remoteVoiceLevel = 0;
           els.statusDot.className = 'w-2 h-2 rounded-full bg-sky-400';
           els.statusText.textContent = 'Preview Mode · Host on GitHub Pages for P2P';
           els.statusText.className = 'text-xs text-textMuted';
           els.friendVoiceCard.classList.add('opacity-65');
           els.friendVoiceCard.classList.remove('speaking-friend');
+          renderWaveformBars(els.friendWaveform, false, 0);
           els.friendVoiceStatus.textContent = 'Needs live HTTPS host';
           renderBoard();
         } else {
           state.friendCell = null;
           state.remoteVoiceEnabled = false;
+          state.remoteVoiceLevel = 0;
           els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400/90 animate-pulse';
           els.statusText.textContent = `Waiting for partner · #${state.roomCode}`;
           els.statusText.className = 'text-xs text-textMuted';
           els.friendVoiceCard.classList.add('opacity-65');
           els.friendVoiceCard.classList.remove('speaking-friend');
+          renderWaveformBars(els.friendWaveform, false, 0);
           els.friendVoiceStatus.textContent = 'Not connected';
           renderBoard();
         }
@@ -2238,6 +1632,7 @@
         return {
           type: 'SYNC_STATE',
           name: state.selfName,
+          voiceActive: state.voiceEnabled,
           gameId: state.gameId,
           gameMode: state.gameMode,
           difficulty: state.difficulty,
@@ -2258,11 +1653,17 @@
 
         switch (data.type) {
           case 'PING':
-            sendP2PMessage({ type: 'PONG' });
+            if (typeof data.voiceActive === 'boolean' && data.voiceActive !== state.remoteVoiceEnabled) {
+              syncFriendVoiceStatus(data.voiceActive);
+            }
+            sendP2PMessage({ type: 'PONG', voiceActive: state.voiceEnabled });
             break;
 
           case 'PONG':
             if (!state.isConnected) updateConnectionUI(true);
+            if (typeof data.voiceActive === 'boolean' && data.voiceActive !== state.remoteVoiceEnabled) {
+              syncFriendVoiceStatus(data.voiceActive);
+            }
             break;
 
           case 'HELLO_SYNC': {
@@ -2272,6 +1673,9 @@
                 state.friendName = cleanPartnerName;
                 applyPlayerNamesUI();
               }
+            }
+            if (typeof data.voiceActive === 'boolean') {
+              syncFriendVoiceStatus(data.voiceActive);
             }
 
             // If we just joined/refreshed into the room, adopt the partner's live ongoing board!
@@ -2325,6 +1729,9 @@
             if (data.name && typeof data.name === 'string') {
               state.friendName = data.name.trim().slice(0, 16) || state.friendName;
               applyPlayerNamesUI();
+            }
+            if (typeof data.voiceActive === 'boolean') {
+              syncFriendVoiceStatus(data.voiceActive);
             }
             if (data.themeId) {
               applyThemeById(data.themeId, false);
@@ -2483,12 +1890,18 @@
             break;
 
           case 'VOICE_STATUS':
+            syncFriendVoiceStatus(Boolean(data.active));
+            if (data.active && state.isConnected && !state.activeCall) {
+              ensureBidirectionalVoiceCall(false);
+            }
+            break;
+
+          case 'VOICE_LEVEL':
             state.remoteVoiceEnabled = Boolean(data.active);
-            if (state.isConnected) {
-              els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Voice Active' : 'Mic Muted / Off';
-              if (!state.remoteVoiceEnabled) {
-                els.friendVoiceCard.classList.remove('speaking-friend');
-              }
+            state.remoteVoiceLevel = Number(data.level) || 0;
+            state.lastRemoteLevelAt = Date.now();
+            if (state.isConnected && els.friendVoiceStatus.textContent !== 'Mic Live' && data.active) {
+              syncFriendVoiceStatus(true);
             }
             break;
         }
@@ -2496,6 +1909,12 @@
 
       function setupDataConnection(conn) {
         if (!conn) return;
+
+        // Avoid tearing down an already-open healthy connection with a duplicate handshake
+        if (state.conn && state.conn !== conn && state.conn.open && !conn.open) {
+          try { conn.close(); } catch (_) {}
+          return;
+        }
 
         if (state.conn && state.conn !== conn) {
           try { state.conn.close(); } catch (_) {}
@@ -2513,10 +1932,11 @@
           appendSystemMessage(`${getFriendName()} connected!`);
           showToast(`Connected with ${getFriendName()}!`, 'friend');
 
-          // Announce presence & whether we just refreshed/joined vs already have the active game
+          // Announce presence, current mic state & whether we just joined vs already have the active game
           sendP2PMessage({
             type: 'HELLO_SYNC',
             name: state.selfName,
+            voiceActive: state.voiceEnabled,
             hasActiveGame: Boolean(state.gameId),
             justJoined: state.justJoinedRoom
           });
@@ -2529,9 +1949,9 @@
           if (state.gameMode === 'coop' && state.selectedCell !== null) {
             sendP2PMessage({ type: 'CURSOR_MOVE', cell: state.selectedCell });
           }
-          if (state.localStream) {
-            sendP2PMessage({ type: 'VOICE_STATUS', active: state.voiceEnabled });
-            initiateOutgoingVoiceCall();
+          if (state.voiceEnabled) {
+            sendP2PMessage({ type: 'VOICE_STATUS', active: true });
+            ensureBidirectionalVoiceCall(true);
           }
 
           // Keep-alive heartbeat & stale-tab disconnect detector
@@ -2539,7 +1959,7 @@
           state.heartbeatTimer = setInterval(() => {
             if (!state.conn || !state.conn.open) return;
 
-            // Detect abruptly refreshed/closed partner tab within ~7 seconds
+            // Detect abruptly refreshed/closed partner tab within ~7.5 seconds
             if (state.lastPartnerSeenAt && Date.now() - state.lastPartnerSeenAt > 7500) {
               const staleConn = state.conn;
               state.conn = null;
@@ -2552,8 +1972,8 @@
               return;
             }
 
-            sendP2PMessage({ type: 'PING' });
-          }, 3000);
+            sendP2PMessage({ type: 'PING', voiceActive: state.voiceEnabled });
+          }, 2500);
         };
 
         if (conn.open) {
@@ -2727,20 +2147,14 @@
         });
 
         peer.on('call', (incomingCall) => {
-          if (state.incomingCall && state.incomingCall !== incomingCall) {
-            try { state.incomingCall.close(); } catch (_) {}
-          }
-          state.incomingCall = incomingCall;
-
-          if (state.localStream) {
-            incomingCall.answer(state.localStream);
+          // Always answer with a valid sendrecv stream (real mic if active, or silent track until mic is enabled)
+          const answerStream = getOrCreateOutboundVoiceStream();
+          if (answerStream) {
+            incomingCall.answer(answerStream);
           } else {
             incomingCall.answer();
           }
-
-          incomingCall.on('stream', (remoteStream) => {
-            attachRemoteAudioStream(remoteStream);
-          });
+          bindMediaCallEvents(incomingCall);
         });
 
         peer.on('disconnected', () => {
@@ -3118,6 +2532,7 @@
         initAmbientCanvas();
         buildGridDOM();
         buildNumberPadDOM();
+        ensureFriendWaveformLoop();
 
         try {
           const savedTheme = localStorage.getItem(STORAGE_KEYS.themeId);
