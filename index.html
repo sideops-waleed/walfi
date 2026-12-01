@@ -202,6 +202,7 @@
       white-space: nowrap;
       pointer-events: none;
     }
+
     /* Speaking Glow Animation (GPU-safe border highlight, no layout/layer flicker) */
     .speaking-self {
       border-color: rgb(var(--accent-self-rgb)) !important;
@@ -280,7 +281,7 @@
   <!-- Subtle Dynamic Fireflies & Soft Bokeh Glares Background Canvas -->
   <canvas id="ambientCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-  <!-- Hidden Audio Element for Remote Voice Stream -->
+  <!-- Audio Element for Remote WebRTC Voice Stream -->
   <audio id="remoteAudio" autoplay playsinline></audio>
 
   <!-- Floating Reaction Container -->
@@ -339,19 +340,18 @@
           />
         </div>
 
-        <!-- Primary Action (Join Room if link has #room, otherwise Create Room) -->
+        <!-- Primary Action (Join Room if link has #room, otherwise Create New Room) -->
         <button id="entryPrimaryBtn" type="submit" class="w-full py-3 px-4 rounded-xl bg-accentSelf text-bgMain font-bold text-sm hover:opacity-95 transition cursor-pointer shadow-lg active:scale-[0.99]">
           Create New Room
         </button>
 
         <!-- Join with Code Option (Shown when no #room is in URL) -->
         <div id="entryJoinCodeSection" class="pt-2 border-t border-borderSubtle/70 flex flex-col gap-2.5">
-          <span class="text-[11px] text-textMuted text-center">Already have a room code?</span>
+          <span class="text-[11px] text-textMuted text-center">Already have a room code or invite link?</span>
           <div class="flex items-center gap-2">
             <input
               id="entryCodeInput"
               type="text"
-              maxlength="12"
               placeholder="e.g. K7M9P2"
               class="flex-1 bg-bgCell border border-borderSubtle focus:border-accentFriend focus:outline-none rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase text-textPrimary placeholder-textMuted"
             />
@@ -395,7 +395,7 @@
 
             <!-- Click-to-Rename Pill (Lets her name herself anytime during the game) -->
             <div id="nameEditorWrapper" class="relative flex items-center">
-              <button id="selfNamePill" title="Click to change your name anytime" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-accentSelf/15 border border-accentSelf/35 text-accentSelf hover:bg-accentSelf/25 transition cursor-pointer flex items-center gap-1">
+              <button id="selfNamePill" type="button" title="Click to change your name anytime" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-accentSelf/15 border border-accentSelf/35 text-accentSelf hover:bg-accentSelf/25 transition cursor-pointer flex items-center gap-1">
                 <span id="selfNamePillText">Waleed</span>
                 <svg class="w-2.5 h-2.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -410,7 +410,7 @@
               />
             </div>
 
-            <button id="roomCodePill" title="Click to switch or join a different room" class="text-xs font-mono px-2 py-0.5 rounded-md matte-panel border border-borderSubtle text-textMuted hover:text-textPrimary hover:border-accentSelf/50 transition cursor-pointer">
+            <button id="roomCodePill" type="button" title="Click to switch, join, or make a new room" class="text-xs font-mono px-2 py-0.5 rounded-md matte-panel border border-borderSubtle text-textMuted hover:text-textPrimary hover:border-accentSelf/50 transition cursor-pointer">
               #------
             </button>
           </div>
@@ -425,22 +425,22 @@
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <!-- Play Mode Selector: Together (Co-op) vs Against (Race) -->
         <div class="flex items-center matte-panel border border-borderSubtle rounded-xl p-1" title="Choose Co-op Together or Head-to-Head Race">
-          <button data-mode="coop" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">
+          <button type="button" data-mode="coop" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">
             Together
           </button>
-          <button data-mode="race" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">
+          <button type="button" data-mode="race" class="mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">
             Against
           </button>
         </div>
 
         <!-- Difficulty Selector -->
         <div class="flex items-center matte-panel border border-borderSubtle rounded-xl p-1">
-          <button data-diff="easy" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
-          <button data-diff="medium" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
-          <button data-diff="hard" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
+          <button type="button" data-diff="easy" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
+          <button type="button" data-diff="medium" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
+          <button type="button" data-diff="hard" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
         </div>
 
-        <button id="newGameBtn" class="px-2.5 py-1.5 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1 cursor-pointer active:scale-95">
+        <button id="newGameBtn" type="button" class="px-2.5 py-1.5 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1 cursor-pointer active:scale-95">
           <svg class="w-3.5 h-3.5 text-accentSelf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -448,7 +448,7 @@
         </button>
 
         <!-- Single-Click Next Matte Theme Toggle (Syncs live to both screens) -->
-        <button id="cycleThemeBtn" title="Click for next matte theme (applies to both of you)" class="px-2.5 py-1.5 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1.5 cursor-pointer active:scale-95">
+        <button id="cycleThemeBtn" type="button" title="Click for next matte theme (applies to both of you)" class="px-2.5 py-1.5 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1.5 cursor-pointer active:scale-95">
           <span id="themeSwatchDot" class="w-2.5 h-2.5 rounded-full bg-accentSelf border border-white/20 inline-block"></span>
           <span id="themeNameLabel">Warm Charcoal</span>
           <svg class="w-3 h-3 text-textMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -514,7 +514,7 @@
               <div id="winMistakesLabel" class="text-lg font-bold text-textPrimary">0</div>
             </div>
           </div>
-          <button id="playAgainBtn" class="px-6 py-2.5 rounded-xl bg-accentSelf text-bgMain font-semibold text-sm hover:opacity-90 transition cursor-pointer shadow-lg">
+          <button id="playAgainBtn" type="button" class="px-6 py-2.5 rounded-xl bg-accentSelf text-bgMain font-semibold text-sm hover:opacity-90 transition cursor-pointer shadow-lg">
             Play Another Board
           </button>
         </div>
@@ -525,21 +525,21 @@
     <div class="w-full max-w-xl mx-auto flex flex-col gap-2 pt-1">
       <!-- Action Tool Row -->
       <div class="grid grid-cols-4 gap-2">
-        <button id="undoBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
+        <button id="undoBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
           <svg class="w-4 h-4 text-textMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
           </svg>
           <span>Undo</span>
         </button>
 
-        <button id="eraseBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
+        <button id="eraseBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
           <svg class="w-4 h-4 text-textMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
           </svg>
           <span>Erase</span>
         </button>
 
-        <button id="notesBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95 relative">
+        <button id="notesBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95 relative">
           <svg class="w-4 h-4 text-accentNotes" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
           </svg>
@@ -547,7 +547,7 @@
           <span id="notesBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-bgCell text-textMuted font-semibold">OFF</span>
         </button>
 
-        <button id="hintBtn" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
+        <button id="hintBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs sm:text-sm font-medium text-textPrimary transition cursor-pointer active:scale-95">
           <svg class="w-4 h-4 text-accentSelf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
@@ -574,7 +574,7 @@
           </svg>
           <span id="copyInviteText">Copy Invite Link</span>
         </button>
-        <button id="openJoinModalBtn" type="button" title="Switch or Join a Room" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
+        <button id="openJoinModalBtn" type="button" title="Switch, Join, or Make New Room" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
           </svg>
@@ -646,8 +646,8 @@
         </button>
       </div>
 
-      <!-- Mobile Autoplay Safeguard Banner -->
-      <button id="unlockAudioBtn" class="hidden w-full py-2 px-3 rounded-xl bg-accentFriend/20 hover:bg-accentFriend/30 border border-accentFriend/50 text-accentFriend text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer animate-pulse">
+      <!-- Mobile / Browser Autoplay Safeguard Banner -->
+      <button id="unlockAudioBtn" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-accentFriend/20 hover:bg-accentFriend/30 border border-accentFriend/50 text-accentFriend text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer animate-pulse">
         <span id="unlockAudioLabel">🔊 Tap to Hear Partner's Voice</span>
       </button>
     </div>
@@ -670,11 +670,11 @@
       <div class="px-3.5 py-2 border-t border-borderSubtle/60 flex items-center justify-between gap-1">
         <span class="text-[11px] text-textMuted">React:</span>
         <div class="flex items-center gap-1.5">
-          <button data-emoji="👏" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">👏</button>
-          <button data-emoji="❤️" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">❤️</button>
-          <button data-emoji="💡" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">💡</button>
-          <button data-emoji="😅" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">😅</button>
-          <button data-emoji="🔥" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">🔥</button>
+          <button type="button" data-emoji="👏" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">👏</button>
+          <button type="button" data-emoji="❤️" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">❤️</button>
+          <button type="button" data-emoji="💡" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">💡</button>
+          <button type="button" data-emoji="😅" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">😅</button>
+          <button type="button" data-emoji="🔥" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">🔥</button>
         </div>
       </div>
 
@@ -698,20 +698,20 @@
   </aside>
 
   <!-- ========================================================= -->
-  <!-- MANUAL JOIN / SWITCH ROOM MODAL                           -->
+  <!-- MANUAL JOIN / SWITCH / MAKE NEW ROOM MODAL                -->
   <!-- ========================================================= -->
   <div id="joinModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
     <div class="matte-panel border border-borderSubtle rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-textPrimary">Switch or Join Room</h3>
-        <button id="closeJoinModalBtn" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
+        <h3 class="text-base font-bold text-textPrimary">Switch, Join, or Make Room</h3>
+        <button id="closeJoinModalBtn" type="button" class="text-textMuted hover:text-textPrimary p-1 rounded-lg cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
       <p class="text-xs text-textMuted mb-4 leading-relaxed">
-        Paste the WhatsApp invite link or type the 6-character room code shown at the top of the other screen.
+        Paste a WhatsApp invite link or type a 6-character room code to join, or create a brand new room.
       </p>
       <form id="joinRoomForm" class="flex flex-col gap-3">
         <input
@@ -720,9 +720,14 @@
           placeholder="e.g. K7M9P2 or full URL"
           class="w-full bg-bgCell border border-borderSubtle focus:border-accentSelf focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-textPrimary placeholder-textMuted"
         />
-        <div class="flex items-center justify-end gap-2 mt-1">
-          <button type="button" id="cancelJoinBtn" class="px-4 py-2 rounded-xl bg-bgCell text-xs font-semibold text-textMuted hover:text-textPrimary cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-accentSelf text-bgMain text-xs font-bold hover:opacity-90 cursor-pointer">Connect</button>
+        <div class="flex items-center justify-between gap-2 mt-1">
+          <button type="button" id="modalMakeNewRoomBtn" class="px-3.5 py-2 rounded-xl bg-accentFriend/15 border border-accentFriend/40 text-xs font-semibold text-accentFriend hover:bg-accentFriend/25 cursor-pointer">
+            + Make New Room
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelJoinBtn" class="px-3.5 py-2 rounded-xl bg-bgCell text-xs font-semibold text-textMuted hover:text-textPrimary cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-accentSelf text-bgMain text-xs font-bold hover:opacity-90 cursor-pointer">Join</button>
+          </div>
         </div>
       </form>
     </div>
@@ -742,22 +747,11 @@
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' },
-        {
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'stun:stun.nextcloud.com:443' }
       ];
 
       const CLUE_COUNTS = {
@@ -856,10 +850,10 @@
       ];
 
       const STORAGE_KEYS = {
-        themeId: 'walfi_matte_theme_v3',
-        customName: 'walfi_player_name_v3',
-        tabSession: 'walfi_tab_session_v1',
-        roomSnapshotPrefix: 'walfi_room_snap_v1_'
+        themeId: 'walfi_matte_theme_v4',
+        customName: 'walfi_player_name_v4',
+        tabSession: 'walfi_tab_session_v2',
+        roomSnapshotPrefix: 'walfi_room_snap_v2_'
       };
 
       const state = {
@@ -907,10 +901,10 @@
         friendMistakes: 0,
         friendFinishedTime: null,
 
-        // Voice Chat State (Single bidirectional MediaConnection + track replacement)
+        // Voice Chat State (Separate outgoing & incoming MediaConnections using genuine getUserMedia streams)
         localStream: null,
-        silentStream: null,
-        activeCall: null,
+        outgoingCall: null,
+        incomingCall: null,
         remoteStream: null,
         voiceCallRetryTimer: null,
         voiceEnabled: false,
@@ -1000,6 +994,7 @@
         joinModal: document.getElementById('joinModal'),
         closeJoinModalBtn: document.getElementById('closeJoinModalBtn'),
         cancelJoinBtn: document.getElementById('cancelJoinBtn'),
+        modalMakeNewRoomBtn: document.getElementById('modalMakeNewRoomBtn'),
         joinRoomForm: document.getElementById('joinRoomForm'),
         manualRoomInput: document.getElementById('manualRoomInput'),
         toastBanner: document.getElementById('toastBanner'),
@@ -1065,7 +1060,6 @@
           const raw = localStorage.getItem(`${STORAGE_KEYS.roomSnapshotPrefix}${roomCode}`);
           if (!raw) return null;
           const snap = JSON.parse(raw);
-          // Expire snapshots older than 12 hours
           if (!snap || !snap.gameId || Date.now() - (snap.savedAt || 0) > 12 * 60 * 60 * 1000) {
             return null;
           }
@@ -1129,10 +1123,15 @@
             if (!state.audioCtx) state.audioCtx = new AudioContextClass();
             if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
           }
-          if (els.remoteAudio && els.remoteAudio.srcObject) {
+          if (els.remoteAudio) {
+            els.remoteAudio.volume = 1.0;
             els.remoteAudio.muted = state.deafened;
-            const p = els.remoteAudio.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
+            if (els.remoteAudio.srcObject) {
+              const p = els.remoteAudio.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => els.unlockAudioBtn.classList.add('hidden')).catch(() => {});
+              }
+            }
           }
         } catch (_) {}
       }
@@ -1528,7 +1527,6 @@
           };
           sendP2PMessage(newGamePacket);
 
-          // Automatic reliability retry if partner ACK hasn't arrived within 1.2s
           clearTimeout(state.ackRetryTimer);
           const sentGameId = state.gameId;
           state.ackRetryTimer = setTimeout(() => {
@@ -2068,7 +2066,7 @@
       }
 
       // ---------------------------------------------------------
-      // 9. TWO-WAY WEBRTC VOICE CHAT & REAL-TIME WAVEFORMS
+      // 8. DIRECT TWO-WAY WEBRTC VOICE CHAT & REAL-TIME WAVEFORMS
       // ---------------------------------------------------------
       const WAVE_WEIGHTS = [0.42, 0.72, 0.95, 1.0, 0.88, 0.65, 0.38];
 
@@ -2086,45 +2084,6 @@
           }
           bars[i].style.transform = `scaleY(${scale.toFixed(3)})`;
         }
-      }
-
-      // Creates a silent sendrecv audio track so incoming calls always negotiate bidirectional audio
-      function getOrCreateOutboundVoiceStream() {
-        if (state.localStream && state.localStream.active) {
-          return state.localStream;
-        }
-        if (state.silentStream && state.silentStream.active) {
-          return state.silentStream;
-        }
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return null;
-          if (!state.audioCtx) state.audioCtx = new AudioContextClass();
-          const dest = state.audioCtx.createMediaStreamDestination();
-          const osc = state.audioCtx.createOscillator();
-          const gain = state.audioCtx.createGain();
-          gain.gain.value = 0.00001; // Near-zero keepalive tone for WebRTC SDP sendrecv
-          osc.connect(gain);
-          gain.connect(dest);
-          osc.start();
-          state.silentStream = dest.stream;
-          return state.silentStream;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function swapOutboundTrackOnActiveCall(newTrack) {
-        if (!state.activeCall || !state.activeCall.peerConnection || !newTrack) return false;
-        try {
-          const senders = state.activeCall.peerConnection.getSenders();
-          const audioSender = senders.find((s) => s.track && s.track.kind === 'audio') || senders[0];
-          if (audioSender && typeof audioSender.replaceTrack === 'function') {
-            audioSender.replaceTrack(newTrack);
-            return true;
-          }
-        } catch (_) {}
-        return false;
       }
 
       function startSelfWaveformAnalyser(stream) {
@@ -2167,7 +2126,6 @@
             analyser.getByteFrequencyData(freqData);
             analyser.getByteTimeDomainData(timeData);
 
-            // Compute RMS time-domain amplitude + voice frequency bins
             let sumSq = 0;
             for (let i = 0; i < timeData.length; i++) {
               const v = (timeData[i] - 128) / 128;
@@ -2176,7 +2134,6 @@
             const rms = Math.sqrt(sumSq / timeData.length);
             const normLevel = Math.min(1, rms * 6.5);
 
-            // Hysteresis prevents rapid border flicker
             if (!isSpeaking && normLevel > 0.14) {
               isSpeaking = true;
               els.selfVoiceCard.classList.add('speaking-self');
@@ -2196,7 +2153,6 @@
             ];
             renderWaveformBars(els.selfWaveform, true, normLevel, bins);
 
-            // Stream throttled voice telemetry to partner so their friend waveform always animates smoothly
             const now = Date.now();
             if (state.isConnected && now - lastSentLevelAt > 110) {
               lastSentLevelAt = now;
@@ -2214,7 +2170,6 @@
         } catch (_) {}
       }
 
-      // Continuously animates Partner's waveform from both remote WebRTC audio & live telemetry
       let friendWaveLoopStarted = false;
       function ensureFriendWaveformLoop() {
         if (friendWaveLoopStarted) return;
@@ -2229,7 +2184,6 @@
         function tickFriendWave() {
           phase += 0.24;
 
-          // Attach Web Audio analyser whenever a new active remoteStream arrives
           if (state.remoteStream && state.remoteStream !== lastAttachedStream && state.remoteStream.active) {
             lastAttachedStream = state.remoteStream;
             try {
@@ -2294,68 +2248,27 @@
       function attachRemoteAudioStream(remoteStream) {
         if (!remoteStream || remoteStream.getAudioTracks().length === 0) return;
 
-        // Avoid interrupting play() if the exact same stream is already bound
-        if (state.remoteStream === remoteStream && els.remoteAudio.srcObject === remoteStream) {
-          return;
-        }
+        remoteStream.getAudioTracks().forEach((track) => {
+          track.enabled = true;
+        });
 
         state.remoteStream = remoteStream;
         els.remoteAudio.srcObject = remoteStream;
+        els.remoteAudio.volume = 1.0;
         els.remoteAudio.muted = state.deafened;
-        els.remoteAudio
-          .play()
-          .then(() => {
-            els.unlockAudioBtn.classList.add('hidden');
-          })
-          .catch(() => {
-            els.unlockAudioBtn.classList.remove('hidden');
-          });
+
+        const playPromise = els.remoteAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              els.unlockAudioBtn.classList.add('hidden');
+            })
+            .catch(() => {
+              els.unlockAudioBtn.classList.remove('hidden');
+            });
+        }
 
         ensureFriendWaveformLoop();
-      }
-
-      function bindMediaCallEvents(call) {
-        if (!call) return;
-        if (state.activeCall && state.activeCall !== call) {
-          try { state.activeCall.close(); } catch (_) {}
-        }
-        state.activeCall = call;
-
-        call.on('stream', (remoteStream) => {
-          attachRemoteAudioStream(remoteStream);
-        });
-
-        call.on('close', () => {
-          if (state.activeCall === call) {
-            state.activeCall = null;
-            state.remoteStream = null;
-          }
-        });
-
-        call.on('error', () => {
-          if (state.activeCall === call) {
-            state.activeCall = null;
-          }
-        });
-
-        // Monitor ICE state for international NAT traversal & auto-recover if needed
-        if (call.peerConnection) {
-          call.peerConnection.oniceconnectionstatechange = () => {
-            const iceState = call.peerConnection.iceConnectionState;
-            if (iceState === 'failed' || iceState === 'disconnected') {
-              clearTimeout(state.voiceCallRetryTimer);
-              state.voiceCallRetryTimer = setTimeout(() => {
-                if (state.isConnected && (state.voiceEnabled || state.remoteVoiceEnabled)) {
-                  if (state.activeCall === call) {
-                    try { call.close(); } catch (_) {}
-                    state.activeCall = null;
-                  }
-                  ensureBidirectionalVoiceCall(true);
-                }
-              }, 1600);
-            }
-          };
-        }
       }
 
       function getPartnerPeerId() {
@@ -2363,35 +2276,64 @@
         return state.mySlot === 1 ? `walfi-${state.roomCode}-2` : `walfi-${state.roomCode}-1`;
       }
 
-      function ensureBidirectionalVoiceCall(forceDial = false) {
+      // Places an outgoing WebRTC media call carrying OUR real microphone stream to the partner
+      function startOutgoingVoiceCall(forceNew = false) {
         if (!state.peer || state.peer.destroyed || !state.isConnected) return;
+        if (!state.localStream || !state.localStream.active) return;
 
-        // If an open call already exists, just hot-swap our mic track without re-dialing!
-        if (state.activeCall && state.activeCall.open && !forceDial) {
-          if (state.localStream) {
-            const micTrack = state.localStream.getAudioTracks()[0];
-            if (micTrack) swapOutboundTrackOnActiveCall(micTrack);
-          }
+        if (!forceNew && state.outgoingCall && state.outgoingCall.open) {
           return;
         }
 
-        // Prevent dual-call collision: Slot 2 (or whoever initiates when forced) places the single call
-        if (!forceDial && state.mySlot === 1 && !state.voiceEnabled) return;
-
-        const outboundStream = getOrCreateOutboundVoiceStream();
-        if (!outboundStream) return;
+        if (state.outgoingCall) {
+          try { state.outgoingCall.close(); } catch (_) {}
+          state.outgoingCall = null;
+        }
 
         const targetId = getPartnerPeerId();
+        if (!targetId) return;
+
         try {
-          const call = state.peer.call(targetId, outboundStream);
-          bindMediaCallEvents(call);
+          const call = state.peer.call(targetId, state.localStream);
+          if (!call) return;
+          state.outgoingCall = call;
+
+          call.on('stream', (remoteStream) => {
+            attachRemoteAudioStream(remoteStream);
+          });
+
+          call.on('close', () => {
+            if (state.outgoingCall === call) {
+              state.outgoingCall = null;
+            }
+          });
+
+          call.on('error', () => {
+            if (state.outgoingCall === call) {
+              state.outgoingCall = null;
+            }
+          });
+
+          if (call.peerConnection) {
+            call.peerConnection.oniceconnectionstatechange = () => {
+              const ice = call.peerConnection.iceConnectionState;
+              if (ice === 'failed' || ice === 'disconnected') {
+                clearTimeout(state.voiceCallRetryTimer);
+                state.voiceCallRetryTimer = setTimeout(() => {
+                  if (state.isConnected && state.voiceEnabled && state.localStream) {
+                    startOutgoingVoiceCall(true);
+                  }
+                }, 1500);
+              }
+            };
+          }
         } catch (_) {}
       }
 
       async function toggleVoiceChat() {
         unlockBrowserAudioOnGesture();
 
-        if (state.localStream) {
+        if (state.localStream && state.localStream.active) {
           state.voiceEnabled = !state.voiceEnabled;
           state.localStream.getAudioTracks().forEach((track) => {
             track.enabled = state.voiceEnabled;
@@ -2399,10 +2341,11 @@
 
           updateSelfVoiceUI();
           sendP2PMessage({ type: 'VOICE_STATUS', active: state.voiceEnabled });
+
           if (!state.voiceEnabled) {
             sendP2PMessage({ type: 'VOICE_LEVEL', active: false, level: 0 });
           } else if (state.isConnected) {
-            ensureBidirectionalVoiceCall(!state.activeCall);
+            startOutgoingVoiceCall(!state.outgoingCall || !state.outgoingCall.open);
           }
           return;
         }
@@ -2434,13 +2377,9 @@
           showToast('Microphone live!', 'self');
 
           if (state.isConnected) {
-            const micTrack = stream.getAudioTracks()[0];
-            const swapped = swapOutboundTrackOnActiveCall(micTrack);
-            if (!swapped) {
-              ensureBidirectionalVoiceCall(true);
-            }
+            startOutgoingVoiceCall(true);
           }
-        } catch (err) {
+        } catch (_) {
           showToast('Microphone permission denied', 'error');
           appendSystemMessage('Microphone access was blocked. Please allow mic permission in browser settings.');
         }
@@ -2474,20 +2413,32 @@
         } else {
           els.deafenLabel.textContent = 'Deafen';
           els.deafenBtn.classList.remove('border-accentError/50', 'text-accentError', 'bg-accentError/10');
+          if (els.remoteAudio.srcObject) {
+            els.remoteAudio.play().catch(() => {});
+          }
           showToast('Incoming audio unmuted', 'self');
         }
       }
 
       // ---------------------------------------------------------
-      // 10. P2P DATA CHANNEL & REAL-TIME STATE SYNCHRONIZATION
+      // 9. P2P DATA CHANNEL & REAL-TIME STATE SYNCHRONIZATION
       // ---------------------------------------------------------
       function syncFriendVoiceStatus(isActive) {
+        const wasActive = state.remoteVoiceEnabled;
         state.remoteVoiceEnabled = Boolean(isActive);
+
         if (!state.remoteVoiceEnabled) {
           state.remoteVoiceLevel = 0;
           els.friendVoiceCard.classList.remove('speaking-friend');
           renderWaveformBars(els.friendWaveform, false, 0);
+        } else if (!wasActive && state.isConnected) {
+          setTimeout(() => {
+            if (state.remoteVoiceEnabled && state.isConnected && (!state.remoteStream || !state.remoteStream.active)) {
+              sendP2PMessage({ type: 'REQUEST_VOICE_STREAM' });
+            }
+          }, 1800);
         }
+
         if (state.isConnected) {
           els.friendVoiceStatus.textContent = state.remoteVoiceEnabled ? 'Mic Live' : 'Mic Off';
           els.friendVoiceStatus.className = state.remoteVoiceEnabled
@@ -2600,11 +2551,13 @@
               syncFriendVoiceStatus(data.voiceActive);
             }
 
-            // If we just joined/refreshed into the room, adopt the partner's live ongoing board!
+            if (state.voiceEnabled && state.localStream && state.localStream.active) {
+              startOutgoingVoiceCall(true);
+            }
+
             if (state.justJoinedRoom && data.hasActiveGame) {
               sendP2PMessage({ type: 'SYNC_REQUEST' });
             } else if (!state.justJoinedRoom && state.gameId) {
-              // We were already in the room playing -> push our authoritative board to the refreshed partner!
               sendP2PMessage(buildFullSyncPayload());
               if (state.gameMode === 'race') {
                 broadcastRaceProgress();
@@ -2612,6 +2565,12 @@
             }
             break;
           }
+
+          case 'REQUEST_VOICE_STREAM':
+            if (state.voiceEnabled && state.localStream && state.localStream.active) {
+              startOutgoingVoiceCall(true);
+            }
+            break;
 
           case 'THEME_SYNC':
             if (data.themeId) {
@@ -2813,9 +2772,6 @@
 
           case 'VOICE_STATUS':
             syncFriendVoiceStatus(Boolean(data.active));
-            if (data.active && state.isConnected && !state.activeCall) {
-              ensureBidirectionalVoiceCall(false);
-            }
             break;
 
           case 'VOICE_LEVEL':
@@ -2832,7 +2788,6 @@
       function setupDataConnection(conn) {
         if (!conn) return;
 
-        // Avoid tearing down an already-open healthy connection with a duplicate handshake
         if (state.conn && state.conn !== conn && state.conn.open && !conn.open) {
           try { conn.close(); } catch (_) {}
           return;
@@ -2854,7 +2809,6 @@
           appendSystemMessage(`${getFriendName()} connected!`);
           showToast(`Connected with ${getFriendName()}!`, 'friend');
 
-          // Announce presence, current mic state & whether we just joined vs already have the active game
           sendP2PMessage({
             type: 'HELLO_SYNC',
             name: state.selfName,
@@ -2863,7 +2817,6 @@
             justJoined: state.justJoinedRoom
           });
 
-          // Fallback: if partner doesn't answer HELLO_SYNC within 2.5s, clear justJoinedRoom
           setTimeout(() => {
             state.justJoinedRoom = false;
           }, 2500);
@@ -2871,17 +2824,16 @@
           if (state.gameMode === 'coop' && state.selectedCell !== null) {
             sendP2PMessage({ type: 'CURSOR_MOVE', cell: state.selectedCell });
           }
-          if (state.voiceEnabled) {
+
+          if (state.voiceEnabled && state.localStream && state.localStream.active) {
             sendP2PMessage({ type: 'VOICE_STATUS', active: true });
-            ensureBidirectionalVoiceCall(true);
+            startOutgoingVoiceCall(true);
           }
 
-          // Keep-alive heartbeat & stale-tab disconnect detector
           clearInterval(state.heartbeatTimer);
           state.heartbeatTimer = setInterval(() => {
             if (!state.conn || !state.conn.open) return;
 
-            // Detect abruptly refreshed/closed partner tab within ~7.5 seconds
             if (state.lastPartnerSeenAt && Date.now() - state.lastPartnerSeenAt > 7500) {
               const staleConn = state.conn;
               state.conn = null;
@@ -2913,9 +2865,12 @@
           if (state.conn === conn) {
             state.conn = null;
           }
+          if (state.outgoingCall) {
+            try { state.outgoingCall.close(); } catch (_) {}
+            state.outgoingCall = null;
+          }
           updateConnectionUI(false);
           appendSystemMessage(`${getFriendName()} disconnected. Waiting to reconnect...`);
-          // Automatically resume dialing available slots so refresh reconnects immediately
           if (state.mySlot !== 1 && state.peer && !state.peer.destroyed) {
             startSlotDialer(state.peer, state.roomCode, state.mySlot);
           }
@@ -2927,7 +2882,7 @@
       }
 
       // ---------------------------------------------------------
-      // 11. SELF-HEALING SLOT SIGNALING (SURVIVES ANY TAB REFRESH)
+      // 10. SELF-HEALING SLOT SIGNALING (SURVIVES ANY TAB REFRESH)
       // ---------------------------------------------------------
       function activateSandboxFallbackMode(roomCode) {
         if (state.sandboxRestricted) return;
@@ -2970,9 +2925,10 @@
         }
       });
 
-      // Immediately release PeerJS slot when tab refreshes or closes
       const cleanupOnUnload = () => {
         try {
+          if (state.outgoingCall) state.outgoingCall.close();
+          if (state.incomingCall) state.incomingCall.close();
           if (state.conn) state.conn.close();
           if (state.peer) state.peer.destroy();
         } catch (_) {}
@@ -2996,7 +2952,6 @@
           if (!peer || peer.destroyed || peer.disconnected || state.isConnected || state.sandboxRestricted) return;
           if (state.conn && state.conn.open) return;
 
-          // Slot 2 always dials Slot 1; Slot 3 alternates between Slot 1 & Slot 2
           const targetId =
             mySlot === 2
               ? slot1Id
@@ -3020,6 +2975,14 @@
       function claimRoomSlot(roomCode, slotNumber = 1) {
         clearInterval(state.dialTimer);
         clearInterval(state.heartbeatTimer);
+        if (state.outgoingCall) {
+          try { state.outgoingCall.close(); } catch (_) {}
+          state.outgoingCall = null;
+        }
+        if (state.incomingCall) {
+          try { state.incomingCall.close(); } catch (_) {}
+          state.incomingCall = null;
+        }
         if (state.peer) {
           try { state.peer.destroy(); } catch (_) {}
         }
@@ -3048,7 +3011,10 @@
         try {
           peer = new Peer(myPeerId, {
             debug: 0,
-            config: { iceServers: ICE_SERVERS }
+            config: {
+              iceServers: ICE_SERVERS,
+              iceCandidatePoolSize: 4
+            }
           });
         } catch (_) {
           activateSandboxFallbackMode(roomCode);
@@ -3058,7 +3024,6 @@
         state.peer = peer;
 
         peer.on('open', () => {
-          // Slot 1 listens; Slot 2 & Slot 3 actively dial Slot 1 (eliminates dual-connect collisions)
           if (slotNumber > 1) {
             startSlotDialer(peer, roomCode, slotNumber);
           }
@@ -3068,15 +3033,31 @@
           setupDataConnection(incomingConn);
         });
 
+        // Partner is calling us with their genuine microphone stream -> answer and play!
         peer.on('call', (incomingCall) => {
-          // Always answer with a valid sendrecv stream (real mic if active, or silent track until mic is enabled)
-          const answerStream = getOrCreateOutboundVoiceStream();
-          if (answerStream) {
-            incomingCall.answer(answerStream);
-          } else {
-            incomingCall.answer();
+          if (state.incomingCall && state.incomingCall !== incomingCall) {
+            try { state.incomingCall.close(); } catch (_) {}
           }
-          bindMediaCallEvents(incomingCall);
+          state.incomingCall = incomingCall;
+
+          incomingCall.answer();
+
+          incomingCall.on('stream', (remoteStream) => {
+            attachRemoteAudioStream(remoteStream);
+          });
+
+          incomingCall.on('close', () => {
+            if (state.incomingCall === incomingCall) {
+              state.incomingCall = null;
+              state.remoteStream = null;
+            }
+          });
+
+          incomingCall.on('error', () => {
+            if (state.incomingCall === incomingCall) {
+              state.incomingCall = null;
+            }
+          });
         });
 
         peer.on('disconnected', () => {
@@ -3091,7 +3072,6 @@
             return;
           }
           if (err.type === 'unavailable-id') {
-            // Cascade cleanly: Slot 1 -> Slot 2 -> Slot 3 (ephemeral)
             if (slotNumber === 1) {
               claimRoomSlot(roomCode, 2);
             } else if (slotNumber === 2) {
@@ -3102,7 +3082,7 @@
       }
 
       // ---------------------------------------------------------
-      // 12. WATCHPARTY ENTRY / LOBBY GATE & REFRESH RESTORE LOGIC
+      // 11. WATCHPARTY ENTRY / LOBBY GATE & REFRESH RESTORE LOGIC
       // ---------------------------------------------------------
       let pendingInviteRoomCode = null;
 
@@ -3113,19 +3093,20 @@
           savedName = localStorage.getItem(STORAGE_KEYS.customName);
         } catch (_) {}
 
-        // If this exact browser tab refreshed while already inside this room, restore seamlessly!
-        try {
-          const rawSession = sessionStorage.getItem(STORAGE_KEYS.tabSession);
-          if (rawSession) {
-            const tabSession = JSON.parse(rawSession);
-            if (tabSession && tabSession.roomCode && (!pendingInviteRoomCode || pendingInviteRoomCode === tabSession.roomCode)) {
-              enterWatchpartyRoom(tabSession.selfName || savedName || 'Waleed', tabSession.roomCode, false, true);
-              return;
-            }
-          }
-        } catch (_) {}
-
+        // Only auto-restore on refresh when the URL hash STILL points to the active room.
+        // Opening the base URL without `#room=...` always presents the Create New Room screen.
         if (pendingInviteRoomCode) {
+          try {
+            const rawSession = sessionStorage.getItem(STORAGE_KEYS.tabSession);
+            if (rawSession) {
+              const tabSession = JSON.parse(rawSession);
+              if (tabSession && tabSession.roomCode === pendingInviteRoomCode) {
+                enterWatchpartyRoom(tabSession.selfName || savedName || 'Waleed', pendingInviteRoomCode, false, true);
+                return;
+              }
+            }
+          } catch (_) {}
+
           els.entryRoomBadge.textContent = `Room #${pendingInviteRoomCode}`;
           els.entryRoomBadge.classList.remove('hidden');
           els.entryPrimaryBtn.textContent = `Join Room #${pendingInviteRoomCode}`;
@@ -3161,7 +3142,6 @@
         els.roomEntryOverlay.classList.add('hidden');
         applyPlayerNamesUI();
 
-        // Check if we have a saved board snapshot for this room so refreshes keep the exact board
         const existingSnap = !isFreshRoom ? loadRoomSnapshot(targetRoomCode) : null;
         if (existingSnap) {
           state.gameId = existingSnap.gameId;
@@ -3197,17 +3177,16 @@
         if (isTabRefresh) {
           appendSystemMessage(`Reconnected to Room #${targetRoomCode} — syncing live board...`);
         } else if (isFreshRoom) {
-          appendSystemMessage(`Welcome ${state.selfName}! Room #${targetRoomCode} is ready — tap "Copy Invite Link" and send it on WhatsApp.`);
+          appendSystemMessage(`Room #${targetRoomCode} created! Tap "Copy Invite Link" and send it to ${state.friendName} on WhatsApp.`);
         } else {
           appendSystemMessage(`Welcome ${state.selfName}! Joining Room #${targetRoomCode}...`);
         }
 
-        // Always try Slot 1 first; if occupied, automatically cascade to Slot 2 -> Slot 3
         claimRoomSlot(targetRoomCode, 1);
       }
 
       // ---------------------------------------------------------
-      // 13. UI EVENT BINDINGS
+      // 12. UI EVENT BINDINGS
       // ---------------------------------------------------------
       function bindEvents() {
         // Watchparty Entry Screen Form
@@ -3226,7 +3205,7 @@
           }
         });
 
-        // Entry Screen: Join via typed room code
+        // Entry Screen: Join via typed room code or pasted invite link
         els.entryJoinCodeBtn.addEventListener('click', () => {
           const name = els.entryNameInput.value.trim() || 'Musfi';
           const raw = els.entryCodeInput.value.trim();
@@ -3294,7 +3273,7 @@
         els.notesBtn.addEventListener('click', toggleNotesMode);
         els.hintBtn.addEventListener('click', useHint);
 
-        // Copy Invite Link (Works on HTTPS GitHub Pages and local files)
+        // Copy Invite Link
         els.copyInviteBtn.addEventListener('click', () => {
           const inviteUrl = getShareableInviteUrl();
           const copied = copyTextToClipboard(inviteUrl);
@@ -3309,7 +3288,7 @@
           }
         });
 
-        // Manual Join / Switch Room Modal controls
+        // Manual Join / Switch / Make New Room Modal controls
         const openModal = () => {
           els.manualRoomInput.value = '';
           els.joinModal.classList.remove('hidden');
@@ -3321,6 +3300,22 @@
         els.roomCodePill.addEventListener('click', openModal);
         els.closeJoinModalBtn.addEventListener('click', closeModal);
         els.cancelJoinBtn.addEventListener('click', closeModal);
+
+        els.modalMakeNewRoomBtn.addEventListener('click', () => {
+          closeModal();
+          const freshCode = generateRoomCode(6);
+          state.justJoinedRoom = false;
+          try {
+            sessionStorage.setItem(
+              STORAGE_KEYS.tabSession,
+              JSON.stringify({ roomCode: freshCode, selfName: state.selfName })
+            );
+          } catch (_) {}
+          startNewGame(state.difficulty, false, state.gameMode);
+          appendSystemMessage(`Created new room #${freshCode} — tap "Copy Invite Link" to invite ${getFriendName()}.`);
+          showToast(`Created new room #${freshCode}`, 'self');
+          claimRoomSlot(freshCode, 1);
+        });
 
         els.joinRoomForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -3351,6 +3346,8 @@
         els.toggleVoiceBtn.addEventListener('click', toggleVoiceChat);
         els.deafenBtn.addEventListener('click', toggleDeafen);
         els.unlockAudioBtn.addEventListener('click', () => {
+          els.remoteAudio.volume = 1.0;
+          els.remoteAudio.muted = state.deafened;
           els.remoteAudio
             .play()
             .then(() => {
@@ -3448,7 +3445,7 @@
       }
 
       // ---------------------------------------------------------
-      // 14. BOOTSTRAP APPLICATION
+      // 13. BOOTSTRAP APPLICATION
       // ---------------------------------------------------------
       function init() {
         initAmbientCanvas();
