@@ -564,6 +564,23 @@
   <!-- RIGHT SIDEBAR: WATCHPARTY VOICE & SIDE CHAT (~30% Width)  -->
   <!-- ========================================================= -->
   <aside class="relative z-10 w-full lg:w-[360px] xl:w-[390px] matte-panel border-t lg:border-t-0 lg:border-l border-borderSubtle flex flex-col lg:h-[100dvh] shrink-0">
+    <!-- Top Section: Invite & Voice Chat Card -->
+    <div class="p-4 border-b border-borderSubtle flex flex-col gap-3.5">
+      <!-- Invite Link Row -->
+      <div class="flex items-center gap-2">
+        <button id="copyInviteBtn" type="button" class="flex-1 py-2.5 px-3.5 rounded-xl bg-accentSelf/15 hover:bg-accentSelf/25 border border-accentSelf/40 text-accentSelf font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer active:scale-[0.99]">
+          <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span id="copyInviteText">Copy Invite Link</span>
+        </button>
+        <button id="openJoinModalBtn" type="button" title="Switch or Join a Room" class="p-2.5 rounded-xl matte-card hover:bg-borderSubtle/60 border border-borderSubtle text-textMuted hover:text-textPrimary transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </div>
+
       <!-- Two Player Voice Presence Cards with Real-Time Audio Waveforms -->
       <div class="grid grid-cols-2 gap-2.5">
         <!-- Self Card -->
@@ -1143,6 +1160,911 @@
           osc.start(now);
           osc.stop(now + 0.25);
         } catch (_) {}
+      }
+
+      // ---------------------------------------------------------
+      // 4. AMBIENT FIREFLIES CANVAS, MATTE THEMES & PLAYER NAMES
+      // ---------------------------------------------------------
+      function initAmbientCanvas() {
+        const canvas = els.ambientCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        const glares = Array.from({ length: 5 }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: 130 + Math.random() * 140,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: (Math.random() - 0.5) * 0.14,
+          phase: i * 1.4,
+          useSecondary: i % 2 === 1
+        }));
+
+        const fireflies = Array.from({ length: 34 }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: i % 4 === 0 ? 1.8 + Math.random() * 1.2 : 0.9 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: -0.06 - Math.random() * 0.16,
+          wobbleSpeed: 0.008 + Math.random() * 0.012,
+          wobbleAmp: 0.25 + Math.random() * 0.45,
+          twinkleSpeed: 0.012 + Math.random() * 0.018,
+          phase: Math.random() * Math.PI * 2,
+          isWarm: i % 3 !== 0
+        }));
+
+        let tick = 0;
+        function renderAmbient() {
+          tick++;
+          ctx.clearRect(0, 0, width, height);
+
+          const theme = MATTE_THEMES[state.themeIndex] || MATTE_THEMES[0];
+
+          for (const g of glares) {
+            g.x += g.vx;
+            g.y += g.vy;
+            if (g.x < -g.radius) g.x = width + g.radius;
+            if (g.x > width + g.radius) g.x = -g.radius;
+            if (g.y < -g.radius) g.y = height + g.radius;
+            if (g.y > height + g.radius) g.y = -g.radius;
+
+            const alpha = 0.032 + Math.sin(tick * 0.006 + g.phase) * 0.014;
+            const rgb = g.useSecondary ? theme.bokehRgb : theme.fireflyRgb;
+            const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.radius);
+            grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(4)})`);
+            grad.addColorStop(1, `rgba(${rgb}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (const f of fireflies) {
+            f.x += f.vx + Math.sin(tick * f.wobbleSpeed + f.phase) * f.wobbleAmp * 0.25;
+            f.y += f.vy;
+
+            if (f.y < -12) {
+              f.y = height + 12;
+              f.x = Math.random() * width;
+            }
+            if (f.x < -12) f.x = width + 12;
+            if (f.x > width + 12) f.x = -12;
+
+            const pulse = 0.5 + 0.5 * Math.sin(tick * f.twinkleSpeed + f.phase);
+            const alpha = 0.05 + pulse * 0.22;
+            const rgb = f.isWarm ? theme.fireflyRgb : theme.bokehRgb;
+
+            if (f.r > 1.7) {
+              const halo = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 5);
+              halo.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.55).toFixed(3)})`);
+              halo.addColorStop(1, `rgba(${rgb}, 0)`);
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r * 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(renderAmbient);
+        }
+
+        requestAnimationFrame(renderAmbient);
+      }
+
+      function applyThemeById(themeId, broadcast = false) {
+        const idx = MATTE_THEMES.findIndex((t) => t.id === themeId);
+        state.themeIndex = idx >= 0 ? idx : 0;
+        const theme = MATTE_THEMES[state.themeIndex];
+        const root = document.documentElement;
+
+        root.style.setProperty('--bg-main-rgb', theme.bgMain);
+        root.style.setProperty('--bg-panel-rgb', theme.bgPanel);
+        root.style.setProperty('--bg-cell-rgb', theme.bgCell);
+        root.style.setProperty('--border-subtle-rgb', theme.borderSubtle);
+        root.style.setProperty('--border-strong-rgb', theme.borderStrong);
+        root.style.setProperty('--text-primary-rgb', theme.textPrimary);
+        root.style.setProperty('--text-muted-rgb', theme.textMuted);
+        root.style.setProperty('--accent-self-rgb', theme.accentSelf);
+        root.style.setProperty('--accent-friend-rgb', theme.accentFriend);
+        root.style.setProperty('--accent-notes-rgb', theme.accentNotes);
+
+        els.themeNameLabel.textContent = theme.name;
+        els.themeSwatchDot.style.backgroundColor = theme.swatch;
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.themeId, theme.id);
+        } catch (_) {}
+
+        if (broadcast) {
+          saveRoomSnapshot();
+          sendP2PMessage({ type: 'THEME_SYNC', themeId: theme.id });
+        }
+      }
+
+      function cycleNextTheme() {
+        const nextIndex = (state.themeIndex + 1) % MATTE_THEMES.length;
+        const nextTheme = MATTE_THEMES[nextIndex];
+        applyThemeById(nextTheme.id, true);
+        showToast(`Theme: ${nextTheme.name}`, 'self');
+      }
+
+      function getSelfName() {
+        return state.selfName || 'Player';
+      }
+
+      function getFriendName() {
+        return state.friendName || 'Partner';
+      }
+
+      function applyPlayerNamesUI() {
+        const selfName = getSelfName();
+        const friendName = getFriendName();
+
+        els.selfNamePillText.textContent = selfName;
+        els.selfVoiceAvatar.textContent = selfName.charAt(0).toUpperCase();
+        els.selfVoiceName.textContent = selfName;
+
+        els.friendVoiceAvatar.textContent = friendName.charAt(0).toUpperCase();
+        els.friendVoiceName.textContent = friendName;
+
+        els.selfRaceName.textContent = selfName;
+        els.friendRaceName.textContent = friendName;
+
+        els.chatRoomHeaderLabel.textContent = `${selfName} & ${friendName}`;
+        els.chatInput.placeholder = `Message ${friendName}...`;
+        els.typingIndicator.textContent = `${friendName} is typing...`;
+        els.unlockAudioLabel.textContent = `🔊 Tap to Hear ${friendName}'s Voice`;
+
+        updateConnectionUI(state.isConnected);
+        renderBoard();
+      }
+
+      function setSelfName(newName, broadcast = true, saveLocal = true) {
+        const cleaned = String(newName || '').trim().slice(0, 16);
+        if (!cleaned) return;
+        state.selfName = cleaned;
+        if (saveLocal) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.customName, cleaned);
+            if (state.roomCode) {
+              sessionStorage.setItem(
+                STORAGE_KEYS.tabSession,
+                JSON.stringify({ roomCode: state.roomCode, selfName: cleaned })
+              );
+            }
+          } catch (_) {}
+        }
+        applyPlayerNamesUI();
+        if (broadcast) {
+          sendP2PMessage({ type: 'NAME_SYNC', name: state.selfName });
+        }
+      }
+
+      function openInlineNameEditor() {
+        els.selfNamePill.classList.add('hidden');
+        els.selfNameInput.classList.remove('hidden');
+        els.selfNameInput.value = state.selfName;
+        els.selfNameInput.focus();
+        els.selfNameInput.select();
+      }
+
+      function commitInlineNameEditor() {
+        if (els.selfNameInput.classList.contains('hidden')) return;
+        const typed = els.selfNameInput.value.trim();
+        els.selfNameInput.classList.add('hidden');
+        els.selfNamePill.classList.remove('hidden');
+        if (typed && typed !== state.selfName) {
+          setSelfName(typed, true, true);
+          showToast(`Name updated to ${typed}`, 'self');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 5. SUDOKU GENERATOR, SOLVER & GAME LIFECYCLE
+      // ---------------------------------------------------------
+      function isValidPlacement(board, idx, num) {
+        const row = Math.floor(idx / 9);
+        const col = idx % 9;
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+
+        for (let i = 0; i < 9; i++) {
+          const rIdx = row * 9 + i;
+          if (rIdx !== idx && board[rIdx] === num) return false;
+
+          const cIdx = i * 9 + col;
+          if (cIdx !== idx && board[cIdx] === num) return false;
+
+          const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
+          if (bIdx !== idx && board[bIdx] === num) return false;
+        }
+        return true;
+      }
+
+      function shuffledDigits() {
+        const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = digits.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [digits[i], digits[j]] = [digits[j], digits[i]];
+        }
+        return digits;
+      }
+
+      function fillBoardBacktrack(board) {
+        const emptyIdx = board.indexOf(0);
+        if (emptyIdx === -1) return true;
+
+        const candidates = shuffledDigits();
+        for (const num of candidates) {
+          if (isValidPlacement(board, emptyIdx, num)) {
+            board[emptyIdx] = num;
+            if (fillBoardBacktrack(board)) return true;
+            board[emptyIdx] = 0;
+          }
+        }
+        return false;
+      }
+
+      function countSolutions(board, limit = 2) {
+        const emptyIdx = board.indexOf(0);
+        if (emptyIdx === -1) return 1;
+
+        let count = 0;
+        for (let num = 1; num <= 9; num++) {
+          if (isValidPlacement(board, emptyIdx, num)) {
+            board[emptyIdx] = num;
+            count += countSolutions(board, limit);
+            board[emptyIdx] = 0;
+            if (count >= limit) return count;
+          }
+        }
+        return count;
+      }
+
+      function generatePuzzle(difficulty) {
+        const solution = Array(81).fill(0);
+        fillBoardBacktrack(solution);
+
+        const givens = [...solution];
+        const targetClues = CLUE_COUNTS[difficulty] || CLUE_COUNTS.medium;
+        const indices = Array.from({ length: 81 }, (_, i) => i);
+
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+
+        let remainingClues = 81;
+        for (const idx of indices) {
+          if (remainingClues <= targetClues) break;
+          const backup = givens[idx];
+          givens[idx] = 0;
+
+          const testBoard = [...givens];
+          if (countSolutions(testBoard, 2) !== 1) {
+            givens[idx] = backup;
+          } else {
+            remainingClues--;
+          }
+        }
+
+        return { givens, solution };
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerInterval = setInterval(() => {
+          if (!state.isSolved && state.hasEnteredRoom) {
+            state.elapsedSeconds++;
+            els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
+            if (state.elapsedSeconds % 5 === 0) {
+              saveRoomSnapshot();
+            }
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function startNewGame(diff = state.difficulty, broadcast = true, mode = state.gameMode) {
+        const { givens, solution } = generatePuzzle(diff);
+        state.gameId = generateGameId();
+        state.gameMode = mode;
+        state.difficulty = diff;
+        state.givens = givens;
+        state.solution = solution;
+        state.board = [...givens];
+        state.notes = Array.from({ length: 81 }, () => []);
+        state.undoStack = [];
+        state.mistakes = 0;
+        state.elapsedSeconds = 0;
+        state.isSolved = false;
+        state.friendCorrectCount = givens.filter((v) => v !== 0).length;
+        state.friendMistakes = 0;
+        state.friendFinishedTime = null;
+
+        els.victoryOverlay.classList.add('hidden');
+        els.timerDisplay.textContent = '00:00';
+        renderBoard();
+        startTimer();
+        saveRoomSnapshot();
+
+        if (broadcast) {
+          state.justJoinedRoom = false;
+          const newGamePacket = {
+            type: 'NEW_GAME',
+            gameId: state.gameId,
+            gameMode: state.gameMode,
+            difficulty: state.difficulty,
+            givens: state.givens,
+            solution: state.solution
+          };
+          sendP2PMessage(newGamePacket);
+
+          // Automatic reliability retry if partner ACK hasn't arrived within 1.2s
+          clearTimeout(state.ackRetryTimer);
+          const sentGameId = state.gameId;
+          state.ackRetryTimer = setTimeout(() => {
+            if (state.isConnected && state.gameId === sentGameId) {
+              sendP2PMessage(newGamePacket);
+            }
+          }, 1200);
+
+          const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
+          const modeLabel = mode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
+          appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board · ${modeLabel}`);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 6. BOARD DOM RENDERING, MOVES, NOTES & RACE TRACKING
+      // ---------------------------------------------------------
+      const cellElements = [];
+      const padButtons = [];
+
+      function buildGridDOM() {
+        els.sudokuGrid.innerHTML = '';
+        cellElements.length = 0;
+
+        for (let i = 0; i < 81; i++) {
+          const row = Math.floor(i / 9);
+          const col = i % 9;
+          const cell = document.createElement('div');
+          cell.className = 'sudoku-cell';
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('aria-label', `Row ${row + 1} Column ${col + 1}`);
+
+          if (col === 2 || col === 5) cell.classList.add('border-right-thick');
+          if (row === 2 || row === 5) cell.classList.add('border-bottom-thick');
+          if (col === 8) cell.classList.add('no-border-right');
+          if (row === 8) cell.classList.add('no-border-bottom');
+
+          cell.addEventListener('click', () => selectCell(i));
+          els.sudokuGrid.appendChild(cell);
+          cellElements.push(cell);
+        }
+      }
+
+      function buildNumberPadDOM() {
+        els.numberPad.innerHTML = '';
+        padButtons.length = 0;
+
+        for (let num = 1; num <= 9; num++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'py-2.5 sm:py-3 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle flex flex-col items-center justify-center transition cursor-pointer active:scale-95';
+          btn.innerHTML = `
+            <span class="text-base sm:text-lg font-bold text-textPrimary leading-none">${num}</span>
+            <span class="pad-rem text-[10px] text-textMuted tabular-nums mt-1 leading-none">9</span>
+          `;
+          btn.addEventListener('click', () => inputDigit(num));
+          els.numberPad.appendChild(btn);
+          padButtons.push(btn);
+        }
+      }
+
+      function updateModeAndDiffButtons() {
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          const active = btn.dataset.mode === state.gameMode;
+          btn.className = active
+            ? 'mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer'
+            : 'mode-btn px-2.5 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer';
+        });
+
+        document.querySelectorAll('.diff-btn').forEach((btn) => {
+          const active = btn.dataset.diff === state.difficulty;
+          btn.className = active
+            ? 'diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer'
+            : 'diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer';
+        });
+
+        if (state.gameMode === 'race') {
+          els.raceProgressBar.classList.remove('hidden');
+          updateRaceProgressUI();
+        } else {
+          els.raceProgressBar.classList.add('hidden');
+        }
+      }
+
+      function updateRaceProgressUI() {
+        const totalCells = 81;
+        let selfCorrect = 0;
+        for (let i = 0; i < 81; i++) {
+          if (state.board[i] === state.solution[i]) selfCorrect++;
+        }
+        const selfPct = Math.round((selfCorrect / totalCells) * 100);
+        const friendPct = Math.min(100, Math.round((state.friendCorrectCount / totalCells) * 100));
+
+        els.selfRacePct.textContent = `${selfPct}%`;
+        els.friendRacePct.textContent = `${friendPct}%`;
+        els.selfRaceFill.style.width = `${selfPct}%`;
+        els.friendRaceFill.style.width = `${friendPct}%`;
+      }
+
+      function broadcastRaceProgress() {
+        if (state.gameMode !== 'race') return;
+        let correctCount = 0;
+        for (let i = 0; i < 81; i++) {
+          if (state.board[i] === state.solution[i]) correctCount++;
+        }
+        sendP2PMessage({
+          type: 'RACE_PROGRESS',
+          correctCount,
+          mistakes: state.mistakes,
+          solved: state.isSolved,
+          elapsedSeconds: state.elapsedSeconds
+        });
+      }
+
+      function hasPeerDuplicate(idx, val) {
+        if (!val) return false;
+        const row = Math.floor(idx / 9);
+        const col = idx % 9;
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+
+        for (let i = 0; i < 9; i++) {
+          const rIdx = row * 9 + i;
+          if (rIdx !== idx && state.board[rIdx] === val) return true;
+          const cIdx = i * 9 + col;
+          if (cIdx !== idx && state.board[cIdx] === val) return true;
+          const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
+          if (bIdx !== idx && state.board[bIdx] === val) return true;
+        }
+        return false;
+      }
+
+      function renderBoard() {
+        if (cellElements.length === 0) return;
+
+        updateModeAndDiffButtons();
+        els.mistakesCount.textContent = String(state.mistakes);
+        els.winDifficultyLabel.textContent = state.difficulty;
+
+        const selIdx = state.selectedCell;
+        const selRow = selIdx !== null ? Math.floor(selIdx / 9) : -1;
+        const selCol = selIdx !== null ? selIdx % 9 : -1;
+        const selBox = selIdx !== null ? Math.floor(selRow / 3) * 3 + Math.floor(selCol / 3) : -1;
+        const selVal = selIdx !== null ? state.board[selIdx] : 0;
+
+        const digitCounts = Array(10).fill(0);
+
+        for (let i = 0; i < 81; i++) {
+          const cell = cellElements[i];
+          const val = state.board[i];
+          const isGiven = state.givens[i] !== 0;
+          const row = Math.floor(i / 9);
+          const col = i % 9;
+          const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
+
+          if (val >= 1 && val <= 9 && val === state.solution[i]) {
+            digitCounts[val]++;
+          }
+
+          cell.classList.remove(
+            'peer-highlight',
+            'same-number',
+            'selected-self',
+            'error-cell',
+            'conflict-peer'
+          );
+
+          if (selIdx !== null) {
+            if (i === selIdx) {
+              cell.classList.add('selected-self');
+            } else if (row === selRow || col === selCol || box === selBox) {
+              cell.classList.add('peer-highlight');
+            }
+            if (selVal !== 0 && val === selVal && i !== selIdx) {
+              cell.classList.add('same-number');
+            }
+          }
+
+          if (val !== 0 && val !== state.solution[i]) {
+            cell.classList.add('error-cell');
+          } else if (val !== 0 && hasPeerDuplicate(i, val)) {
+            cell.classList.add('conflict-peer');
+          }
+
+          cell.innerHTML = '';
+
+          if (val !== 0) {
+            const span = document.createElement('span');
+            span.textContent = String(val);
+            if (isGiven) {
+              span.className = 'text-lg sm:text-2xl font-bold text-textPrimary';
+            } else if (val !== state.solution[i]) {
+              span.className = 'text-lg sm:text-2xl font-semibold text-accentError';
+            } else {
+              span.className = 'text-lg sm:text-2xl font-semibold text-accentSelf';
+            }
+            cell.appendChild(span);
+          } else if (state.notes[i] && state.notes[i].length > 0) {
+            const notesGrid = document.createElement('div');
+            notesGrid.className = 'grid grid-cols-3 grid-rows-3 w-full h-full p-0.5 pointer-events-none';
+            for (let n = 1; n <= 9; n++) {
+              const noteSpan = document.createElement('span');
+              noteSpan.className =
+                'flex items-center justify-center text-[8px] sm:text-[10px] leading-none font-semibold text-accentNotes tabular-nums';
+              noteSpan.textContent = state.notes[i].includes(n) ? String(n) : '';
+              notesGrid.appendChild(noteSpan);
+            }
+            cell.appendChild(notesGrid);
+          }
+
+          // Render Friend's Live Cursor Ring only in Together (Co-op) mode
+          if (state.gameMode === 'coop' && state.isConnected && state.friendCell === i) {
+            const ring = document.createElement('div');
+            ring.className = 'friend-cursor-ring';
+            const badge = document.createElement('span');
+            badge.className = 'friend-cursor-badge';
+            badge.textContent = getFriendName();
+            ring.appendChild(badge);
+            cell.appendChild(ring);
+          }
+        }
+
+        // Update Number Pad remaining counters
+        for (let num = 1; num <= 9; num++) {
+          const btn = padButtons[num - 1];
+          if (!btn) continue;
+          const remaining = Math.max(0, 9 - digitCounts[num]);
+          const remEl = btn.querySelector('.pad-rem');
+          if (remEl) remEl.textContent = remaining === 0 ? '✓' : String(remaining);
+          btn.style.opacity = remaining === 0 ? '0.42' : '1';
+        }
+
+        if (state.gameMode === 'race') {
+          updateRaceProgressUI();
+        }
+      }
+
+      function selectCell(idx) {
+        state.selectedCell = idx;
+        renderBoard();
+        if (state.gameMode === 'coop') {
+          sendP2PMessage({ type: 'CURSOR_MOVE', cell: idx });
+        }
+      }
+
+      function pushUndo() {
+        state.undoStack.push({
+          board: [...state.board],
+          notes: state.notes.map((arr) => [...arr])
+        });
+        if (state.undoStack.length > 60) state.undoStack.shift();
+      }
+
+      function clearPeerNotesForDigit(idx, num) {
+        const row = Math.floor(idx / 9);
+        const col = idx % 9;
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+
+        for (let i = 0; i < 9; i++) {
+          const targets = [
+            row * 9 + i,
+            i * 9 + col,
+            (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3))
+          ];
+          for (const t of targets) {
+            if (state.notes[t] && state.notes[t].includes(num)) {
+              state.notes[t] = state.notes[t].filter((n) => n !== num);
+            }
+          }
+        }
+      }
+
+      function inputDigit(num) {
+        if (state.isSolved || state.selectedCell === null) return;
+        const idx = state.selectedCell;
+        if (state.givens[idx] !== 0) return;
+
+        pushUndo();
+
+        if (state.notesMode) {
+          if (state.board[idx] !== 0) state.board[idx] = 0;
+          const currentNotes = state.notes[idx] || [];
+          if (currentNotes.includes(num)) {
+            state.notes[idx] = currentNotes.filter((n) => n !== num);
+          } else {
+            state.notes[idx] = [...currentNotes, num].sort((a, b) => a - b);
+          }
+          renderBoard();
+          saveRoomSnapshot();
+          if (state.gameMode === 'coop') {
+            sendP2PMessage({
+              type: 'CELL_UPDATE',
+              gameId: state.gameId,
+              idx,
+              val: state.board[idx],
+              notes: state.notes[idx],
+              mistakes: state.mistakes
+            });
+          }
+          return;
+        }
+
+        // Tapping same digit toggles cell clear
+        if (state.board[idx] === num) {
+          state.board[idx] = 0;
+          renderBoard();
+          saveRoomSnapshot();
+          if (state.gameMode === 'coop') {
+            sendP2PMessage({
+              type: 'CELL_UPDATE',
+              gameId: state.gameId,
+              idx,
+              val: 0,
+              notes: state.notes[idx],
+              mistakes: state.mistakes
+            });
+          } else {
+            broadcastRaceProgress();
+          }
+          return;
+        }
+
+        state.board[idx] = num;
+        state.notes[idx] = [];
+
+        if (num !== state.solution[idx]) {
+          state.mistakes++;
+        } else {
+          clearPeerNotesForDigit(idx, num);
+        }
+
+        renderBoard();
+        saveRoomSnapshot();
+
+        const span = cellElements[idx].querySelector('span');
+        if (span) span.classList.add('digit-pop');
+
+        if (state.gameMode === 'coop') {
+          sendP2PMessage({
+            type: 'CELL_UPDATE',
+            gameId: state.gameId,
+            idx,
+            val: state.board[idx],
+            allNotes: state.notes,
+            mistakes: state.mistakes
+          });
+        }
+
+        const won = checkVictory(true);
+        if (!won && state.gameMode === 'race') {
+          broadcastRaceProgress();
+        }
+      }
+
+      function eraseCell() {
+        if (state.isSolved || state.selectedCell === null) return;
+        const idx = state.selectedCell;
+        if (state.givens[idx] !== 0) return;
+        if (state.board[idx] === 0 && (!state.notes[idx] || state.notes[idx].length === 0)) return;
+
+        pushUndo();
+        state.board[idx] = 0;
+        state.notes[idx] = [];
+        renderBoard();
+        saveRoomSnapshot();
+
+        if (state.gameMode === 'coop') {
+          sendP2PMessage({
+            type: 'CELL_UPDATE',
+            gameId: state.gameId,
+            idx,
+            val: 0,
+            notes: [],
+            mistakes: state.mistakes
+          });
+        } else {
+          broadcastRaceProgress();
+        }
+      }
+
+      function undoMove() {
+        if (state.isSolved || state.undoStack.length === 0) return;
+        const prev = state.undoStack.pop();
+        state.board = prev.board;
+        state.notes = prev.notes;
+        renderBoard();
+        saveRoomSnapshot();
+
+        if (state.gameMode === 'coop') {
+          sendP2PMessage({
+            type: 'BOARD_SYNC',
+            gameId: state.gameId,
+            board: state.board,
+            notes: state.notes,
+            mistakes: state.mistakes
+          });
+        } else {
+          broadcastRaceProgress();
+        }
+      }
+
+      function useHint() {
+        if (state.isSolved) return;
+        let targetIdx = state.selectedCell;
+
+        if (targetIdx === null || state.board[targetIdx] === state.solution[targetIdx]) {
+          targetIdx = state.board.findIndex((val, i) => val !== state.solution[i]);
+        }
+        if (targetIdx === -1) return;
+
+        pushUndo();
+        const correctNum = state.solution[targetIdx];
+        state.selectedCell = targetIdx;
+        state.board[targetIdx] = correctNum;
+        state.notes[targetIdx] = [];
+        clearPeerNotesForDigit(targetIdx, correctNum);
+        renderBoard();
+        saveRoomSnapshot();
+
+        const span = cellElements[targetIdx].querySelector('span');
+        if (span) span.classList.add('digit-pop');
+
+        if (state.gameMode === 'coop') {
+          sendP2PMessage({
+            type: 'CELL_UPDATE',
+            gameId: state.gameId,
+            idx: targetIdx,
+            val: correctNum,
+            allNotes: state.notes,
+            mistakes: state.mistakes
+          });
+        }
+
+        const won = checkVictory(true);
+        if (!won && state.gameMode === 'race') {
+          broadcastRaceProgress();
+        }
+      }
+
+      function toggleNotesMode() {
+        state.notesMode = !state.notesMode;
+        if (state.notesMode) {
+          els.notesBadge.textContent = 'ON';
+          els.notesBadge.className = 'text-[10px] px-1.5 py-0.2 rounded-full bg-accentNotes/20 text-accentNotes font-bold';
+          els.notesBtn.classList.add('border-accentNotes/50');
+        } else {
+          els.notesBadge.textContent = 'OFF';
+          els.notesBadge.className = 'text-[10px] px-1.5 py-0.2 rounded-full bg-bgCell text-textMuted font-semibold';
+          els.notesBtn.classList.remove('border-accentNotes/50');
+        }
+      }
+
+      function checkVictory(broadcast = true) {
+        for (let i = 0; i < 81; i++) {
+          if (state.board[i] !== state.solution[i]) return false;
+        }
+
+        state.isSolved = true;
+        stopTimer();
+        saveRoomSnapshot();
+
+        if (state.gameMode === 'race') {
+          if (broadcast) broadcastRaceProgress();
+          if (state.friendFinishedTime === null) {
+            els.winEmojiBadge.textContent = '🏆';
+            els.winHeading.textContent = `${getSelfName()} Won the Race!`;
+            els.winSubtext.innerHTML = `You beat ${getFriendName()} on the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board!`;
+          } else {
+            els.winEmojiBadge.textContent = '🏁';
+            els.winHeading.textContent = 'Race Complete!';
+            els.winSubtext.innerHTML = `${getFriendName()} finished in <span class="text-accentFriend font-semibold">${formatTime(state.friendFinishedTime)}</span> · Great effort!`;
+          }
+        } else {
+          els.winEmojiBadge.textContent = '🎉';
+          els.winHeading.textContent = 'Puzzle Solved!';
+          els.winSubtext.innerHTML = `${getSelfName()} &amp; ${getFriendName()} solved the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board together!`;
+        }
+
+        els.winTimeLabel.textContent = formatTime(state.elapsedSeconds);
+        els.winMistakesLabel.textContent = String(state.mistakes);
+        els.victoryOverlay.classList.remove('hidden');
+        appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
+        return true;
+      }
+
+      // ---------------------------------------------------------
+      // 7. SIDE TEXT CHAT (OPPOSITE SIDES) & FLOATING REACTIONS
+      // ---------------------------------------------------------
+      function appendSystemMessage(text) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'w-full flex justify-center my-1';
+        const badge = document.createElement('span');
+        badge.className = 'text-[11px] text-textMuted bg-bgCell/75 border border-borderSubtle/70 px-3 py-1 rounded-full text-center leading-snug max-w-[90%]';
+        badge.textContent = text;
+        wrapper.appendChild(badge);
+        els.chatMessages.appendChild(wrapper);
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+      }
+
+      function appendChatMessage(sender, text, timeLabel = getCurrentTimeLabel()) {
+        const isSelf = sender === 'self';
+        const row = document.createElement('div');
+        row.className = isSelf
+          ? 'w-full flex flex-col items-end pl-8'
+          : 'w-full flex flex-col items-start pr-8';
+
+        const meta = document.createElement('div');
+        meta.className = `flex items-center gap-1.5 mb-1 px-1 text-[10px] text-textMuted ${
+          isSelf ? 'justify-end' : 'justify-start'
+        }`;
+        meta.textContent = isSelf
+          ? `${timeLabel} · ${getSelfName()}`
+          : `${getFriendName()} · ${timeLabel}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = isSelf
+          ? 'max-w-full px-3.5 py-2 rounded-2xl rounded-br-[4px] bg-accentSelf/18 border border-accentSelf/40 text-textPrimary text-sm break-words leading-relaxed shadow-sm'
+          : 'max-w-full px-3.5 py-2 rounded-2xl rounded-bl-[4px] bg-accentFriend/18 border border-accentFriend/40 text-textPrimary text-sm break-words leading-relaxed shadow-sm';
+        bubble.textContent = text;
+
+        row.appendChild(meta);
+        row.appendChild(bubble);
+        els.chatMessages.appendChild(row);
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+      }
+
+      function triggerFloatingReaction(emoji, isFromFriend = false) {
+        const el = document.createElement('div');
+        el.className = 'floating-reaction';
+        el.textContent = emoji;
+        const offset = Math.floor(Math.random() * 64) - 32;
+        el.style.right = `${(isFromFriend ? 120 : 48) + offset}px`;
+        els.reactionContainer.appendChild(el);
+        setTimeout(() => el.remove(), 2250);
       }
 
       // ---------------------------------------------------------
