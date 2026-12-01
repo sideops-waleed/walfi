@@ -274,6 +274,21 @@
     .digit-pop {
       animation: popIn 0.16s ease-out;
     }
+
+    /* Messenger-Style Mobile Preview Pop Transition */
+    #mobileMsgPreview {
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #mobileMsgPreview.preview-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+      pointer-events: none;
+    }
+    #mobileMsgPreview.preview-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
   </style>
 </head>
 <body class="bg-bgMain text-textPrimary min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden flex flex-col lg:flex-row relative">
@@ -374,7 +389,7 @@
   <!-- ========================================================= -->
   <!-- LEFT / CENTER MAIN STAGE (~70% Width on Desktop)          -->
   <!-- ========================================================= -->
-  <main class="relative z-10 flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden">
+  <main id="mainStage" class="relative z-10 flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden">
     
     <!-- Top Header Bar -->
     <header class="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2.5 pb-1">
@@ -565,7 +580,7 @@
   <!-- ========================================================= -->
   <aside class="relative z-10 w-full lg:w-[360px] xl:w-[390px] matte-panel border-t lg:border-t-0 lg:border-l border-borderSubtle flex flex-col lg:h-[100dvh] shrink-0">
     <!-- Top Section: Invite & Voice Chat Card -->
-    <div class="p-4 border-b border-borderSubtle flex flex-col gap-3.5">
+    <div class="p-4 pb-20 lg:pb-4 border-b border-borderSubtle flex flex-col gap-3.5 shrink-0">
       <!-- Invite Link Row -->
       <div class="flex items-center gap-2">
         <button id="copyInviteBtn" type="button" class="flex-1 py-2.5 px-3.5 rounded-xl bg-accentSelf/15 hover:bg-accentSelf/25 border border-accentSelf/40 text-accentSelf font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer active:scale-[0.99]">
@@ -652,13 +667,23 @@
       </button>
     </div>
 
-    <!-- Bottom Section: Side Text Chat (Opposite-side conversational bubbles) -->
-    <div class="flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
+    <!-- Bottom Section: Desktop Side Chat / Mobile Messenger Half-Screen Popup Drawer -->
+    <div id="chatDrawerContainer" class="fixed inset-x-0 bottom-0 z-40 h-[54dvh] max-h-[470px] rounded-t-3xl matte-panel border-t border-borderSubtle shadow-[0_-16px_40px_rgba(0,0,0,0.65)] flex flex-col transform translate-y-full pointer-events-none transition-transform duration-300 ease-out lg:static lg:inset-auto lg:z-auto lg:h-auto lg:max-h-none lg:rounded-none lg:border-t-0 lg:shadow-none lg:bg-transparent lg:backdrop-blur-none lg:translate-y-0 lg:pointer-events-auto lg:flex-1 lg:min-h-0 overflow-hidden">
+      <!-- Mobile Drawer Drag Handle Pill -->
+      <div class="lg:hidden w-full flex justify-center pt-2 pb-0.5 shrink-0">
+        <span class="w-10 h-1 rounded-full bg-borderSubtle"></span>
+      </div>
+
       <!-- Chat Header -->
-      <div class="px-4 py-2 border-b border-borderSubtle/60 flex items-center justify-between text-[11px] text-textMuted uppercase tracking-wider font-semibold">
+      <div class="px-4 py-2 border-b border-borderSubtle/60 flex items-center justify-between text-[11px] text-textMuted uppercase tracking-wider font-semibold shrink-0">
         <span id="chatRoomHeaderLabel">Waleed &amp; Musfi</span>
         <span id="typingIndicator" class="text-[10px] font-medium normal-case text-accentFriend hidden">Musfi is typing...</span>
-        <span id="chatSecurityLabel" class="text-[10px] font-normal normal-case text-textMuted">Direct P2P</span>
+        <div class="flex items-center gap-2">
+          <span id="chatSecurityLabel" class="text-[10px] font-normal normal-case text-textMuted">Direct P2P</span>
+          <button id="mobileChatCloseBtn" type="button" aria-label="Close chat" class="lg:hidden px-2 py-0.5 rounded-md bg-bgCell border border-borderSubtle text-[10px] normal-case font-semibold text-textMuted hover:text-textPrimary cursor-pointer">
+            Done
+          </button>
+        </div>
       </div>
 
       <!-- Scrollable Messages Area -->
@@ -667,7 +692,7 @@
       </div>
 
       <!-- Quick Reaction Bar -->
-      <div class="px-3.5 py-2 border-t border-borderSubtle/60 flex items-center justify-between gap-1">
+      <div class="px-3.5 py-2 border-t border-borderSubtle/60 flex items-center justify-between gap-1 shrink-0">
         <span class="text-[11px] text-textMuted">React:</span>
         <div class="flex items-center gap-1.5">
           <button type="button" data-emoji="👏" class="reaction-btn w-8 h-8 rounded-lg matte-card hover:bg-borderSubtle flex items-center justify-center text-base transition cursor-pointer active:scale-90">👏</button>
@@ -678,15 +703,15 @@
         </div>
       </div>
 
-      <!-- Text Input Form -->
-      <form id="chatForm" class="p-3 border-t border-borderSubtle flex items-center gap-2">
+      <!-- Text Input Form (16px font on mobile prevents iOS Safari auto-zoom) -->
+      <form id="chatForm" class="p-3 pr-20 lg:pr-3 border-t border-borderSubtle flex items-center gap-2 shrink-0">
         <input
           id="chatInput"
           type="text"
           maxlength="300"
           placeholder="Message Musfi..."
           autocomplete="off"
-          class="flex-1 bg-bgCell border border-borderSubtle focus:border-accentSelf/60 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-textPrimary placeholder-textMuted transition"
+          class="flex-1 bg-bgCell border border-borderSubtle focus:border-accentSelf/60 focus:outline-none rounded-xl px-3.5 py-2 text-base lg:text-sm text-textPrimary placeholder-textMuted transition"
         />
         <button type="submit" aria-label="Send message" class="p-2.5 rounded-xl bg-accentSelf text-bgMain hover:opacity-90 transition cursor-pointer active:scale-95 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -696,6 +721,56 @@
       </form>
     </div>
   </aside>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE FLOATING MESSENGER POPUP & MESSAGE PREVIEW HEAD     -->
+  <!-- ========================================================= -->
+  <div id="mobileMessengerWidget" class="lg:hidden fixed bottom-3.5 right-3.5 z-50 flex flex-col items-end gap-2 pointer-events-none">
+    <!-- Incoming Message Live Preview Bubble (Tap to open half-screen chat) -->
+    <button
+      id="mobileMsgPreview"
+      type="button"
+      class="preview-hidden max-w-[76vw] sm:max-w-xs matte-panel border border-accentFriend/50 rounded-2xl rounded-br-sm px-3.5 py-2.5 shadow-2xl flex items-center gap-2.5 text-left cursor-pointer active:scale-95"
+    >
+      <span id="mobilePreviewAvatar" class="w-7 h-7 rounded-full bg-accentFriend/20 border border-accentFriend/45 flex items-center justify-center text-accentFriend font-bold text-xs shrink-0">
+        M
+      </span>
+      <div class="min-w-0 flex-1">
+        <div id="mobilePreviewSender" class="text-[10px] font-bold uppercase tracking-wider text-accentFriend leading-tight">
+          Musfi
+        </div>
+        <div id="mobilePreviewText" class="text-xs text-textPrimary truncate mt-0.5">
+          New message
+        </div>
+      </div>
+    </button>
+
+    <!-- Floating Messenger Chat Bubble Toggle Button -->
+    <button
+      id="mobileChatToggleBtn"
+      type="button"
+      aria-label="Toggle chat popup"
+      class="pointer-events-auto relative w-13 h-13 w-[52px] h-[52px] rounded-full bg-accentSelf text-bgMain shadow-[0_10px_28px_rgba(0,0,0,0.65)] border border-white/15 flex items-center justify-center transition-transform duration-150 active:scale-90 cursor-pointer"
+    >
+      <!-- Chat Bubble Icon (Shown when chat is closed) -->
+      <svg id="mobileChatIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+
+      <!-- Down / Close Icon (Shown when half-screen chat is open) -->
+      <svg id="mobileChatIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+
+      <!-- Unread Message Counter Pill -->
+      <span
+        id="mobileUnreadBadge"
+        class="hidden absolute -top-1 -left-1 min-w-[20px] h-5 px-1.5 rounded-full bg-accentError text-white text-[11px] font-bold flex items-center justify-center shadow-md tabular-nums"
+      >
+        1
+      </span>
+    </button>
+  </div>
 
   <!-- ========================================================= -->
   <!-- MANUAL JOIN / SWITCH / MAKE NEW ROOM MODAL                -->
@@ -912,7 +987,12 @@
         remoteVoiceEnabled: false,
         remoteVoiceLevel: 0,
         lastRemoteLevelAt: 0,
-        audioCtx: null
+        audioCtx: null,
+
+        // Mobile Messenger Popup Drawer State
+        mobileChatOpen: false,
+        unreadChatCount: 0,
+        msgPreviewTimer: null
       };
 
       // ---------------------------------------------------------
@@ -920,6 +1000,7 @@
       // ---------------------------------------------------------
       const els = {
         ambientCanvas: document.getElementById('ambientCanvas'),
+        mainStage: document.getElementById('mainStage'),
         roomEntryOverlay: document.getElementById('roomEntryOverlay'),
         entryRoomBadge: document.getElementById('entryRoomBadge'),
         entryForm: document.getElementById('entryForm'),
@@ -986,6 +1067,16 @@
         unlockAudioLabel: document.getElementById('unlockAudioLabel'),
         remoteAudio: document.getElementById('remoteAudio'),
         chatRoomHeaderLabel: document.getElementById('chatRoomHeaderLabel'),
+        chatDrawerContainer: document.getElementById('chatDrawerContainer'),
+        mobileChatCloseBtn: document.getElementById('mobileChatCloseBtn'),
+        mobileMsgPreview: document.getElementById('mobileMsgPreview'),
+        mobilePreviewAvatar: document.getElementById('mobilePreviewAvatar'),
+        mobilePreviewSender: document.getElementById('mobilePreviewSender'),
+        mobilePreviewText: document.getElementById('mobilePreviewText'),
+        mobileChatToggleBtn: document.getElementById('mobileChatToggleBtn'),
+        mobileChatIconOpen: document.getElementById('mobileChatIconOpen'),
+        mobileChatIconClose: document.getElementById('mobileChatIconClose'),
+        mobileUnreadBadge: document.getElementById('mobileUnreadBadge'),
         chatMessages: document.getElementById('chatMessages'),
         typingIndicator: document.getElementById('typingIndicator'),
         chatSecurityLabel: document.getElementById('chatSecurityLabel'),
@@ -1335,6 +1426,8 @@
         els.chatInput.placeholder = `Message ${friendName}...`;
         els.typingIndicator.textContent = `${friendName} is typing...`;
         els.unlockAudioLabel.textContent = `🔊 Tap to Hear ${friendName}'s Voice`;
+        if (els.mobilePreviewAvatar) els.mobilePreviewAvatar.textContent = friendName.charAt(0).toUpperCase();
+        if (els.mobilePreviewSender) els.mobilePreviewSender.textContent = friendName;
 
         updateConnectionUI(state.isConnected);
         renderBoard();
@@ -2066,6 +2159,91 @@
       }
 
       // ---------------------------------------------------------
+      // 7B. MOBILE MESSENGER-STYLE POPUP DRAWER & PREVIEW HEAD
+      // ---------------------------------------------------------
+      function isMobileViewport() {
+        return window.innerWidth < 1024;
+      }
+
+      function updateMobileUnreadBadge() {
+        if (!els.mobileUnreadBadge) return;
+        if (state.unreadChatCount > 0 && !state.mobileChatOpen) {
+          els.mobileUnreadBadge.textContent = state.unreadChatCount > 9 ? '9+' : String(state.unreadChatCount);
+          els.mobileUnreadBadge.classList.remove('hidden');
+        } else {
+          els.mobileUnreadBadge.classList.add('hidden');
+        }
+      }
+
+      function hideMobileMessagePreview() {
+        clearTimeout(state.msgPreviewTimer);
+        if (!els.mobileMsgPreview) return;
+        els.mobileMsgPreview.classList.remove('preview-visible');
+        els.mobileMsgPreview.classList.add('preview-hidden');
+      }
+
+      function showMobileMessagePreview(senderName, messageText) {
+        if (!isMobileViewport() || state.mobileChatOpen) return;
+        state.unreadChatCount++;
+        updateMobileUnreadBadge();
+
+        if (!els.mobileMsgPreview) return;
+        els.mobilePreviewAvatar.textContent = (senderName || getFriendName()).charAt(0).toUpperCase();
+        els.mobilePreviewSender.textContent = senderName || getFriendName();
+        els.mobilePreviewText.textContent = messageText;
+
+        els.mobileMsgPreview.classList.remove('preview-hidden');
+        els.mobileMsgPreview.classList.add('preview-visible');
+
+        clearTimeout(state.msgPreviewTimer);
+        state.msgPreviewTimer = setTimeout(() => {
+          hideMobileMessagePreview();
+        }, 6500);
+      }
+
+      function openMobileChat() {
+        if (!isMobileViewport()) return;
+        state.mobileChatOpen = true;
+        state.unreadChatCount = 0;
+        updateMobileUnreadBadge();
+        hideMobileMessagePreview();
+
+        els.chatDrawerContainer.classList.remove('translate-y-full', 'pointer-events-none');
+        els.chatDrawerContainer.classList.add('translate-y-0', 'pointer-events-auto');
+
+        els.mobileChatIconOpen.classList.add('hidden');
+        els.mobileChatIconClose.classList.remove('hidden');
+
+        // Scroll to latest message cleanly
+        requestAnimationFrame(() => {
+          els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+        });
+      }
+
+      function closeMobileChat() {
+        if (!state.mobileChatOpen) return;
+        state.mobileChatOpen = false;
+        if (document.activeElement === els.chatInput) {
+          els.chatInput.blur();
+        }
+
+        els.chatDrawerContainer.classList.remove('translate-y-0', 'pointer-events-auto');
+        els.chatDrawerContainer.classList.add('translate-y-full', 'pointer-events-none');
+
+        els.mobileChatIconClose.classList.add('hidden');
+        els.mobileChatIconOpen.classList.remove('hidden');
+        updateMobileUnreadBadge();
+      }
+
+      function toggleMobileChat() {
+        if (state.mobileChatOpen) {
+          closeMobileChat();
+        } else {
+          openMobileChat();
+        }
+      }
+
+      // ---------------------------------------------------------
       // 8. DIRECT TWO-WAY WEBRTC VOICE CHAT & REAL-TIME WAVEFORMS
       // ---------------------------------------------------------
       const WAVE_WEIGHTS = [0.42, 0.72, 0.95, 1.0, 0.88, 0.65, 0.38];
@@ -2747,6 +2925,7 @@
             els.typingIndicator.classList.add('hidden');
             els.chatSecurityLabel.classList.remove('hidden');
             appendChatMessage('friend', data.text, data.time);
+            showMobileMessagePreview(getFriendName(), data.text);
             playSoftChime(587.33);
             break;
 
@@ -2767,6 +2946,7 @@
 
           case 'QUICK_REACTION':
             triggerFloatingReaction(data.emoji, true);
+            showMobileMessagePreview(getFriendName(), `Sent reaction ${data.emoji}`);
             playSoftChime(659.25);
             break;
 
@@ -3389,9 +3569,51 @@
           });
         });
 
+        // Mobile Messenger Popup Controls (Tap popup button or preview to open; tap popup again or game to close)
+        els.mobileChatToggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleMobileChat();
+        });
+
+        els.mobileMsgPreview.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMobileChat();
+        });
+
+        els.mobileChatCloseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeMobileChat();
+        });
+
+        // Tapping anywhere on the game stage while mobile half-screen chat is open closes the chat cleanly
+        els.mainStage.addEventListener(
+          'click',
+          (e) => {
+            if (isMobileViewport() && state.mobileChatOpen) {
+              e.stopPropagation();
+              e.preventDefault();
+              closeMobileChat();
+            }
+          },
+          true
+        );
+
+        window.addEventListener('resize', () => {
+          if (!isMobileViewport() && state.mobileChatOpen) {
+            state.mobileChatOpen = false;
+            els.mobileChatIconClose.classList.add('hidden');
+            els.mobileChatIconOpen.classList.remove('hidden');
+            hideMobileMessagePreview();
+          }
+        });
+
         // Keyboard Shortcuts
         document.addEventListener('keydown', (e) => {
           if (!state.hasEnteredRoom) return;
+          if (e.key === 'Escape' && isMobileViewport() && state.mobileChatOpen) {
+            closeMobileChat();
+            return;
+          }
           if (
             document.activeElement === els.chatInput ||
             document.activeElement === els.manualRoomInput ||
