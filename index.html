@@ -46,6 +46,7 @@
       --accent-friend-rgb: 156 175 136;
       --accent-notes-rgb: 201 169 110;
       --accent-error-rgb: 212 106 106;
+      --surface-sheen: 0.035;
     }
 
     * {
@@ -65,16 +66,16 @@
 
     /* Premium Matte Tactile Surface Finish */
     .matte-panel {
-      background-color: rgb(var(--bg-panel-rgb) / 0.9);
+      background-color: rgb(var(--bg-panel-rgb) / 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--surface-sheen)), 0 8px 24px -12px rgba(0, 0, 0, 0.62);
       transition: background-color 0.4s ease, border-color 0.35s ease;
     }
 
     .matte-card {
-      background-color: rgb(var(--bg-cell-rgb) / 0.92);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 8px rgba(0, 0, 0, 0.28);
+      background-color: rgb(var(--bg-cell-rgb) / 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--surface-sheen) * 0.85)), 0 2px 8px rgba(0, 0, 0, 0.34);
       transition: background-color 0.35s ease, border-color 0.3s ease;
     }
 
@@ -121,14 +122,14 @@
       border: 2px solid rgb(var(--border-strong-rgb));
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 44px -16px rgba(0, 0, 0, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--surface-sheen)), 0 20px 44px -16px rgba(0, 0, 0, 0.78);
       user-select: none;
       transition: border-color 0.35s ease, box-shadow 0.4s ease;
     }
 
     .sudoku-cell {
       position: relative;
-      background-color: rgb(var(--bg-cell-rgb) / 0.94);
+      background-color: rgb(var(--bg-cell-rgb) / 0.95);
       border-right: 1px solid rgb(var(--border-subtle-rgb) / 0.85);
       border-bottom: 1px solid rgb(var(--border-subtle-rgb) / 0.85);
       display: flex;
@@ -448,11 +449,13 @@
           </button>
         </div>
 
-        <!-- Difficulty Selector -->
+        <!-- Difficulty Selector (5 Logic-Graded Tiers) -->
         <div class="flex items-center matte-panel border border-borderSubtle rounded-xl p-1">
-          <button type="button" data-diff="easy" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
-          <button type="button" data-diff="medium" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
-          <button type="button" data-diff="hard" class="diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
+          <button type="button" data-diff="easy" class="diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Easy</button>
+          <button type="button" data-diff="medium" class="diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer">Medium</button>
+          <button type="button" data-diff="hard" class="diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Hard</button>
+          <button type="button" data-diff="expert" class="diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Expert</button>
+          <button type="button" data-diff="extreme" class="diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer">Extreme</button>
         </div>
 
         <button id="newGameBtn" type="button" class="px-2.5 py-1.5 rounded-xl matte-panel hover:bg-bgCell border border-borderSubtle text-xs font-semibold text-textPrimary transition flex items-center gap-1 cursor-pointer active:scale-95">
@@ -750,7 +753,7 @@
       id="mobileChatToggleBtn"
       type="button"
       aria-label="Toggle chat popup"
-      class="pointer-events-auto relative w-13 h-13 w-[52px] h-[52px] rounded-full bg-accentSelf text-bgMain shadow-[0_10px_28px_rgba(0,0,0,0.65)] border border-white/15 flex items-center justify-center transition-transform duration-150 active:scale-90 cursor-pointer"
+      class="pointer-events-auto relative w-[52px] h-[52px] rounded-full bg-accentSelf text-bgMain shadow-[0_10px_28px_rgba(0,0,0,0.65)] border border-white/15 flex items-center justify-center transition-transform duration-150 active:scale-90 cursor-pointer"
     >
       <!-- Chat Bubble Icon (Shown when chat is closed) -->
       <svg id="mobileChatIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -829,10 +832,12 @@
         { urls: 'stun:stun.nextcloud.com:443' }
       ];
 
-      const CLUE_COUNTS = {
-        easy: 42,
-        medium: 34,
-        hard: 27
+      const DIFFICULTY_CONFIG = {
+        easy: { label: 'Easy', minClues: 40, maxClues: 44, minTier: 1, maxTier: 1 },
+        medium: { label: 'Medium', minClues: 33, maxClues: 37, minTier: 2, maxTier: 2 },
+        hard: { label: 'Hard', minClues: 28, maxClues: 32, minTier: 3, maxTier: 3 },
+        expert: { label: 'Expert', minClues: 24, maxClues: 29, minTier: 4, maxTier: 4 },
+        extreme: { label: 'Extreme', minClues: 22, maxClues: 27, minTier: 5, maxTier: 5 }
       };
 
       // Human-Designed Matte Finish Dark Palettes (Editorial & Low-Glare)
@@ -850,9 +855,28 @@
           accentSelf: '201 138 107',    // Terracotta Clay
           accentFriend: '156 175 136',  // Classic Botanical Sage
           accentNotes: '201 169 110',   // Antique Ochre
+          sheen: '0.035',
           swatch: '#c98a6b',
           fireflyRgb: '218, 175, 132',
           bokehRgb: '156, 175, 136'
+        },
+        {
+          id: 'absolute-matte',
+          name: 'Absolute Matte',
+          bgMain: '5 5 6',
+          bgPanel: '11 11 12',
+          bgCell: '17 17 19',
+          borderSubtle: '31 31 35',
+          borderStrong: '58 58 65',
+          textPrimary: '226 226 228',
+          textMuted: '126 126 132',
+          accentSelf: '196 154 124',    // Muted Sand Clay
+          accentFriend: '144 172 152',  // Soft Lichen Sage
+          accentNotes: '192 168 120',   // Matte Brass
+          sheen: '0.012',
+          swatch: '#111112',
+          fireflyRgb: '196, 168, 138',
+          bokehRgb: '144, 172, 152'
         },
         {
           id: 'obsidian',
@@ -867,9 +891,28 @@
           accentSelf: '200 162 118',    // Brushed Brass Sand
           accentFriend: '143 167 181',  // Fjord Slate Mist
           accentNotes: '196 167 125',
+          sheen: '0.025',
           swatch: '#c8a276',
           fireflyRgb: '216, 185, 140',
           bokehRgb: '143, 167, 181'
+        },
+        {
+          id: 'midnight-velvet',
+          name: 'Midnight Velvet',
+          bgMain: '10 12 17',
+          bgPanel: '16 19 26',
+          bgCell: '23 27 36',
+          borderSubtle: '38 44 58',
+          borderStrong: '66 76 98',
+          textPrimary: '226 230 238',
+          textMuted: '132 140 156',
+          accentSelf: '158 172 206',    // Dusty Periwinkle
+          accentFriend: '206 168 134',  // Warm Champagne
+          accentNotes: '196 176 132',
+          sheen: '0.025',
+          swatch: '#9eacce',
+          fireflyRgb: '176, 190, 224',
+          bokehRgb: '206, 168, 134'
         },
         {
           id: 'moss',
@@ -884,9 +927,28 @@
           accentSelf: '163 184 153',    // Matcha Sage
           accentFriend: '204 142 114',  // Persimmon Clay
           accentNotes: '200 178 122',
+          sheen: '0.03',
           swatch: '#a3b899',
           fireflyRgb: '185, 206, 168',
           bokehRgb: '204, 142, 114'
+        },
+        {
+          id: 'smoked-plum',
+          name: 'Smoked Plum',
+          bgMain: '16 13 17',
+          bgPanel: '24 20 25',
+          bgCell: '32 27 34',
+          borderSubtle: '49 42 52',
+          borderStrong: '80 69 85',
+          textPrimary: '234 228 235',
+          textMuted: '148 138 150',
+          accentSelf: '198 148 166',    // Dusty Mauve
+          accentFriend: '154 178 158',  // Sage Mist
+          accentNotes: '204 174 130',
+          sheen: '0.028',
+          swatch: '#c694a6',
+          fireflyRgb: '214, 168, 184',
+          bokehRgb: '154, 178, 158'
         },
         {
           id: 'espresso',
@@ -901,6 +963,7 @@
           accentSelf: '206 146 123',    // Muted Rosewood Clay
           accentFriend: '165 178 151',  // Dried Olive Leaf
           accentNotes: '207 168 114',
+          sheen: '0.032',
           swatch: '#ce927b',
           fireflyRgb: '224, 174, 145',
           bokehRgb: '165, 178, 151'
@@ -918,6 +981,7 @@
           accentSelf: '146 170 187',    // Dusty Pewter Blue
           accentFriend: '204 162 130',  // Warm Sandstone
           accentNotes: '199 174 126',
+          sheen: '0.03',
           swatch: '#92aabb',
           fireflyRgb: '175, 198, 214',
           bokehRgb: '204, 162, 130'
@@ -958,6 +1022,7 @@
         gameId: '',
         gameMode: 'coop', // 'coop' (Together) | 'race' (Against)
         difficulty: 'medium',
+        requiredTechnique: 'Hidden Singles',
         givens: Array(81).fill(0),
         solution: Array(81).fill(0),
         board: Array(81).fill(0),
@@ -1129,6 +1194,7 @@
             gameId: state.gameId,
             gameMode: state.gameMode,
             difficulty: state.difficulty,
+            requiredTechnique: state.requiredTechnique,
             givens: state.givens,
             solution: state.solution,
             board: state.board,
@@ -1379,6 +1445,7 @@
         root.style.setProperty('--accent-self-rgb', theme.accentSelf);
         root.style.setProperty('--accent-friend-rgb', theme.accentFriend);
         root.style.setProperty('--accent-notes-rgb', theme.accentNotes);
+        root.style.setProperty('--surface-sheen', theme.sheen || '0.03');
 
         els.themeNameLabel.textContent = theme.name;
         els.themeSwatchDot.style.backgroundColor = theme.swatch;
@@ -1472,27 +1539,77 @@
           showToast(`Name updated to ${typed}`, 'self');
         }
       }
-
       // ---------------------------------------------------------
-      // 5. SUDOKU GENERATOR, SOLVER & GAME LIFECYCLE
+      // 5. BITMASK SUDOKU ENGINE, LOGIC GRADER & UNIQUE GENERATOR
       // ---------------------------------------------------------
-      function isValidPlacement(board, idx, num) {
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
+      const ALL_CAND_MASK = 0x1FF; // Bits 0..8 represent digits 1..9
 
-        for (let i = 0; i < 9; i++) {
-          const rIdx = row * 9 + i;
-          if (rIdx !== idx && board[rIdx] === num) return false;
-
-          const cIdx = i * 9 + col;
-          if (cIdx !== idx && board[cIdx] === num) return false;
-
-          const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
-          if (bIdx !== idx && board[bIdx] === num) return false;
+      const ROWS = Array.from({ length: 9 }, (_, r) =>
+        Array.from({ length: 9 }, (__, c) => r * 9 + c)
+      );
+      const COLS = Array.from({ length: 9 }, (_, c) =>
+        Array.from({ length: 9 }, (__, r) => r * 9 + c)
+      );
+      const BOXES = Array.from({ length: 9 }, (_, b) => {
+        const br = Math.floor(b / 3) * 3;
+        const bc = (b % 3) * 3;
+        const cells = [];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            cells.push((br + r) * 9 + (bc + c));
+          }
         }
-        return true;
+        return cells;
+      });
+      const ALL_UNITS = [...ROWS, ...COLS, ...BOXES];
+
+      const CELL_ROW = Array.from({ length: 81 }, (_, i) => Math.floor(i / 9));
+      const CELL_COL = Array.from({ length: 81 }, (_, i) => i % 9);
+      const CELL_BOX = Array.from({ length: 81 }, (_, i) =>
+        Math.floor(Math.floor(i / 9) / 3) * 3 + Math.floor((i % 9) / 3)
+      );
+
+      const PEERS = Array.from({ length: 81 }, (_, idx) => {
+        const set = new Set([
+          ...ROWS[CELL_ROW[idx]],
+          ...COLS[CELL_COL[idx]],
+          ...BOXES[CELL_BOX[idx]]
+        ]);
+        set.delete(idx);
+        return Array.from(set);
+      });
+
+      const IS_PEER = new Uint8Array(81 * 81);
+      for (let a = 0; a < 81; a++) {
+        for (const b of PEERS[a]) {
+          IS_PEER[a * 81 + b] = 1;
+        }
+      }
+
+      function popCount(mask) {
+        let count = 0;
+        let m = mask;
+        while (m) {
+          m &= m - 1;
+          count++;
+        }
+        return count;
+      }
+
+      function maskToDigits(mask) {
+        const out = [];
+        for (let d = 1; d <= 9; d++) {
+          if (mask & (1 << (d - 1))) out.push(d);
+        }
+        return out;
+      }
+
+      function singleDigitFromMask(mask) {
+        if (!mask || (mask & (mask - 1)) !== 0) return 0;
+        for (let d = 1; d <= 9; d++) {
+          if (mask === (1 << (d - 1))) return d;
+        }
+        return 0;
       }
 
       function shuffledDigits() {
@@ -1504,65 +1621,848 @@
         return digits;
       }
 
-      function fillBoardBacktrack(board) {
-        const emptyIdx = board.indexOf(0);
-        if (emptyIdx === -1) return true;
+      function computeCandidateMasks(board) {
+        const rowUsed = new Uint16Array(9);
+        const colUsed = new Uint16Array(9);
+        const boxUsed = new Uint16Array(9);
 
-        const candidates = shuffledDigits();
-        for (const num of candidates) {
-          if (isValidPlacement(board, emptyIdx, num)) {
-            board[emptyIdx] = num;
-            if (fillBoardBacktrack(board)) return true;
-            board[emptyIdx] = 0;
+        for (let i = 0; i < 81; i++) {
+          const val = board[i];
+          if (val >= 1 && val <= 9) {
+            const bit = 1 << (val - 1);
+            const r = CELL_ROW[i];
+            const c = CELL_COL[i];
+            const b = CELL_BOX[i];
+            if ((rowUsed[r] & bit) || (colUsed[c] & bit) || (boxUsed[b] & bit)) {
+              return null; // Contradiction
+            }
+            rowUsed[r] |= bit;
+            colUsed[c] |= bit;
+            boxUsed[b] |= bit;
           }
+        }
+
+        const cands = new Uint16Array(81);
+        for (let i = 0; i < 81; i++) {
+          if (board[i] === 0) {
+            const used = rowUsed[CELL_ROW[i]] | colUsed[CELL_COL[i]] | boxUsed[CELL_BOX[i]];
+            cands[i] = ALL_CAND_MASK & ~used;
+            if (cands[i] === 0) return null; // Dead end
+          }
+        }
+        return cands;
+      }
+
+      // Fast MRV (Minimum Remaining Values) Backtracking Generator
+      function fillBoardBacktrack(board) {
+        let bestIdx = -1;
+        let bestCount = 10;
+        let bestMask = 0;
+
+        for (let i = 0; i < 81; i++) {
+          if (board[i] !== 0) continue;
+          let used = 0;
+          for (const p of PEERS[i]) {
+            const v = board[p];
+            if (v) used |= 1 << (v - 1);
+          }
+          const avail = ALL_CAND_MASK & ~used;
+          const cnt = popCount(avail);
+          if (cnt === 0) return false;
+          if (cnt < bestCount) {
+            bestCount = cnt;
+            bestIdx = i;
+            bestMask = avail;
+            if (cnt === 1) break;
+          }
+        }
+
+        if (bestIdx === -1) return true;
+
+        const candidates = shuffledDigits().filter((d) => bestMask & (1 << (d - 1)));
+        for (const num of candidates) {
+          board[bestIdx] = num;
+          if (fillBoardBacktrack(board)) return true;
+          board[bestIdx] = 0;
         }
         return false;
       }
 
+      // Fast MRV Solution Counter (Guarantees single unique solution)
       function countSolutions(board, limit = 2) {
-        const emptyIdx = board.indexOf(0);
-        if (emptyIdx === -1) return 1;
+        let bestIdx = -1;
+        let bestCount = 10;
+        let bestMask = 0;
 
-        let count = 0;
-        for (let num = 1; num <= 9; num++) {
-          if (isValidPlacement(board, emptyIdx, num)) {
-            board[emptyIdx] = num;
-            count += countSolutions(board, limit);
-            board[emptyIdx] = 0;
-            if (count >= limit) return count;
+        for (let i = 0; i < 81; i++) {
+          if (board[i] !== 0) continue;
+          let used = 0;
+          for (const p of PEERS[i]) {
+            const v = board[p];
+            if (v) used |= 1 << (v - 1);
+          }
+          const avail = ALL_CAND_MASK & ~used;
+          const cnt = popCount(avail);
+          if (cnt === 0) return 0;
+          if (cnt < bestCount) {
+            bestCount = cnt;
+            bestIdx = i;
+            bestMask = avail;
+            if (cnt === 1) break;
           }
         }
-        return count;
+
+        if (bestIdx === -1) return 1;
+
+        let total = 0;
+        for (let num = 1; num <= 9; num++) {
+          if (bestMask & (1 << (num - 1))) {
+            board[bestIdx] = num;
+            total += countSolutions(board, limit - total);
+            board[bestIdx] = 0;
+            if (total >= limit) return total;
+          }
+        }
+        return total;
       }
 
-      function generatePuzzle(difficulty) {
-        const solution = Array(81).fill(0);
-        fillBoardBacktrack(solution);
+      // --- Human Logic Solver Techniques (Tiers 1 to 5) ---
+      function placeDigitInSolver(board, cands, idx, num) {
+        const bit = 1 << (num - 1);
+        if (board[idx] !== 0 || !(cands[idx] & bit)) return false;
+        board[idx] = num;
+        cands[idx] = 0;
+        for (const p of PEERS[idx]) {
+          if (board[p] === 0 && (cands[p] & bit)) {
+            cands[p] &= ~bit;
+            if (cands[p] === 0) return false;
+          }
+        }
+        return true;
+      }
 
-        const givens = [...solution];
-        const targetClues = CLUE_COUNTS[difficulty] || CLUE_COUNTS.medium;
+      // Tier 1A: Naked Singles
+      function stepNakedSingles(board, cands) {
+        let progress = false;
+        for (let i = 0; i < 81; i++) {
+          if (board[i] === 0 && popCount(cands[i]) === 1) {
+            const d = singleDigitFromMask(cands[i]);
+            if (!placeDigitInSolver(board, cands, i, d)) return -1;
+            progress = true;
+          }
+        }
+        return progress ? 1 : 0;
+      }
+
+      // Tier 1B: Hidden Singles
+      function stepHiddenSingles(board, cands) {
+        let progress = false;
+        for (const unit of ALL_UNITS) {
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            let target = -1;
+            let count = 0;
+            let alreadySolved = false;
+
+            for (const idx of unit) {
+              if (board[idx] === d) {
+                alreadySolved = true;
+                break;
+              }
+              if (board[idx] === 0 && (cands[idx] & bit)) {
+                target = idx;
+                count++;
+                if (count > 1) break;
+              }
+            }
+            if (!alreadySolved && count === 1 && target !== -1) {
+              if (!placeDigitInSolver(board, cands, target, d)) return -1;
+              progress = true;
+            }
+          }
+        }
+        return progress ? 1 : 0;
+      }
+
+      // Tier 2A: Locked Candidates (Pointing & Claiming)
+      function stepLockedCandidates(board, cands) {
+        let eliminated = false;
+
+        // Pointing: Box -> Row/Col
+        for (let b = 0; b < 9; b++) {
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            const hits = [];
+            for (const idx of BOXES[b]) {
+              if (board[idx] === 0 && (cands[idx] & bit)) hits.push(idx);
+            }
+            if (hits.length < 2 || hits.length > 3) continue;
+
+            const r0 = CELL_ROW[hits[0]];
+            if (hits.every((idx) => CELL_ROW[idx] === r0)) {
+              for (const idx of ROWS[r0]) {
+                if (CELL_BOX[idx] !== b && board[idx] === 0 && (cands[idx] & bit)) {
+                  cands[idx] &= ~bit;
+                  if (cands[idx] === 0) return -1;
+                  eliminated = true;
+                }
+              }
+            }
+
+            const c0 = CELL_COL[hits[0]];
+            if (hits.every((idx) => CELL_COL[idx] === c0)) {
+              for (const idx of COLS[c0]) {
+                if (CELL_BOX[idx] !== b && board[idx] === 0 && (cands[idx] & bit)) {
+                  cands[idx] &= ~bit;
+                  if (cands[idx] === 0) return -1;
+                  eliminated = true;
+                }
+              }
+            }
+          }
+        }
+
+        // Claiming: Row/Col -> Box
+        for (const line of [...ROWS, ...COLS]) {
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            const hits = [];
+            for (const idx of line) {
+              if (board[idx] === 0 && (cands[idx] & bit)) hits.push(idx);
+            }
+            if (hits.length < 2 || hits.length > 3) continue;
+
+            const b0 = CELL_BOX[hits[0]];
+            if (hits.every((idx) => CELL_BOX[idx] === b0)) {
+              const lineSet = new Set(line);
+              for (const idx of BOXES[b0]) {
+                if (!lineSet.has(idx) && board[idx] === 0 && (cands[idx] & bit)) {
+                  cands[idx] &= ~bit;
+                  if (cands[idx] === 0) return -1;
+                  eliminated = true;
+                }
+              }
+            }
+          }
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 2B & Tier 3: Naked Subsets (Pairs, Triples, Quads)
+      function stepNakedSubsets(board, cands, size) {
+        let eliminated = false;
+
+        for (const unit of ALL_UNITS) {
+          const openCells = [];
+          for (const idx of unit) {
+            if (board[idx] === 0) {
+              const cnt = popCount(cands[idx]);
+              if (cnt >= 2 && cnt <= size) openCells.push(idx);
+            }
+          }
+          if (openCells.length < size) continue;
+
+          const n = openCells.length;
+          const searchSubset = (start, chosen, unionMask) => {
+            if (chosen.length === size) {
+              if (popCount(unionMask) === size) {
+                const chosenSet = new Set(chosen);
+                for (const idx of unit) {
+                  if (board[idx] === 0 && !chosenSet.has(idx) && (cands[idx] & unionMask)) {
+                    cands[idx] &= ~unionMask;
+                    if (cands[idx] === 0) return -1;
+                    eliminated = true;
+                  }
+                }
+              }
+              return 0;
+            }
+            for (let i = start; i <= n - (size - chosen.length); i++) {
+              const nextMask = unionMask | cands[openCells[i]];
+              if (popCount(nextMask) <= size) {
+                chosen.push(openCells[i]);
+                const res = searchSubset(i + 1, chosen, nextMask);
+                chosen.pop();
+                if (res === -1) return -1;
+              }
+            }
+            return 0;
+          };
+
+          if (searchSubset(0, [], 0) === -1) return -1;
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 3: Hidden Subsets (Hidden Pairs & Hidden Triples)
+      function stepHiddenSubsets(board, cands, size) {
+        let eliminated = false;
+
+        for (const unit of ALL_UNITS) {
+          const digitPositions = [];
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            const pos = [];
+            for (const idx of unit) {
+              if (board[idx] === 0 && (cands[idx] & bit)) pos.push(idx);
+            }
+            if (pos.length >= 2 && pos.length <= size) {
+              digitPositions.push({ bit, pos });
+            }
+          }
+          if (digitPositions.length < size) continue;
+
+          const m = digitPositions.length;
+          const searchHidden = (start, chosenBits, cellSet) => {
+            if (chosenBits.length === size) {
+              if (cellSet.size === size) {
+                let keepMask = 0;
+                for (const b of chosenBits) keepMask |= b;
+                for (const idx of cellSet) {
+                  if (cands[idx] & ~keepMask) {
+                    cands[idx] &= keepMask;
+                    if (cands[idx] === 0) return -1;
+                    eliminated = true;
+                  }
+                }
+              }
+              return 0;
+            }
+            for (let i = start; i <= m - (size - chosenBits.length); i++) {
+              const merged = new Set(cellSet);
+              for (const p of digitPositions[i].pos) merged.add(p);
+              if (merged.size <= size) {
+                chosenBits.push(digitPositions[i].bit);
+                const res = searchHidden(i + 1, chosenBits, merged);
+                chosenBits.pop();
+                if (res === -1) return -1;
+              }
+            }
+            return 0;
+          };
+
+          if (searchHidden(0, [], new Set()) === -1) return -1;
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 4A: X-Wing (Rows & Columns)
+      function stepXWing(board, cands) {
+        let eliminated = false;
+
+        for (let d = 1; d <= 9; d++) {
+          const bit = 1 << (d - 1);
+
+          // Row-based X-Wing
+          const rowPairs = [];
+          for (let r = 0; r < 9; r++) {
+            const cols = [];
+            for (let c = 0; c < 9; c++) {
+              const idx = r * 9 + c;
+              if (board[idx] === 0 && (cands[idx] & bit)) cols.push(c);
+            }
+            if (cols.length === 2) rowPairs.push({ r, c1: cols[0], c2: cols[1] });
+          }
+
+          for (let i = 0; i < rowPairs.length; i++) {
+            for (let j = i + 1; j < rowPairs.length; j++) {
+              const a = rowPairs[i];
+              const b = rowPairs[j];
+              if (a.c1 === b.c1 && a.c2 === b.c2) {
+                for (let r = 0; r < 9; r++) {
+                  if (r === a.r || r === b.r) continue;
+                  for (const c of [a.c1, a.c2]) {
+                    const idx = r * 9 + c;
+                    if (board[idx] === 0 && (cands[idx] & bit)) {
+                      cands[idx] &= ~bit;
+                      if (cands[idx] === 0) return -1;
+                      eliminated = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Column-based X-Wing
+          const colPairs = [];
+          for (let c = 0; c < 9; c++) {
+            const rows = [];
+            for (let r = 0; r < 9; r++) {
+              const idx = r * 9 + c;
+              if (board[idx] === 0 && (cands[idx] & bit)) rows.push(r);
+            }
+            if (rows.length === 2) colPairs.push({ c, r1: rows[0], r2: rows[1] });
+          }
+
+          for (let i = 0; i < colPairs.length; i++) {
+            for (let j = i + 1; j < colPairs.length; j++) {
+              const a = colPairs[i];
+              const b = colPairs[j];
+              if (a.r1 === b.r1 && a.r2 === b.r2) {
+                for (let c = 0; c < 9; c++) {
+                  if (c === a.c || c === b.c) continue;
+                  for (const r of [a.r1, a.r2]) {
+                    const idx = r * 9 + c;
+                    if (board[idx] === 0 && (cands[idx] & bit)) {
+                      cands[idx] &= ~bit;
+                      if (cands[idx] === 0) return -1;
+                      eliminated = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 4B: XY-Wing & XYZ-Wing
+      function stepXYAndXYZWing(board, cands) {
+        let eliminated = false;
+        const bivalue = [];
+        const trivalue = [];
+
+        for (let i = 0; i < 81; i++) {
+          if (board[i] === 0) {
+            const cnt = popCount(cands[i]);
+            if (cnt === 2) bivalue.push(i);
+            else if (cnt === 3) trivalue.push(i);
+          }
+        }
+
+        // XY-Wing: Pivot {X,Y}, Pincers {X,Z} and {Y,Z}
+        for (const p of bivalue) {
+          const [x, y] = maskToDigits(cands[p]);
+          const bitX = 1 << (x - 1);
+          const bitY = 1 << (y - 1);
+
+          const xWings = [];
+          const yWings = [];
+          for (const w of bivalue) {
+            if (w === p || !IS_PEER[p * 81 + w]) continue;
+            const m = cands[w];
+            if ((m & bitX) && !(m & bitY)) {
+              xWings.push({ idx: w, bitZ: m & ~bitX });
+            } else if ((m & bitY) && !(m & bitX)) {
+              yWings.push({ idx: w, bitZ: m & ~bitY });
+            }
+          }
+
+          for (const w1 of xWings) {
+            for (const w2 of yWings) {
+              if (w1.idx === w2.idx || w1.bitZ !== w2.bitZ) continue;
+              const bitZ = w1.bitZ;
+              for (const t of PEERS[w1.idx]) {
+                if (t !== p && t !== w2.idx && board[t] === 0 && IS_PEER[t * 81 + w2.idx] && (cands[t] & bitZ)) {
+                  cands[t] &= ~bitZ;
+                  if (cands[t] === 0) return -1;
+                  eliminated = true;
+                }
+              }
+            }
+          }
+        }
+
+        // XYZ-Wing: Pivot {X,Y,Z}, Pincers {X,Z} and {Y,Z}
+        for (const p of trivalue) {
+          const pMask = cands[p];
+          const [d1, d2, d3] = maskToDigits(pMask);
+          const triples = [
+            [d1, d2, d3],
+            [d1, d3, d2],
+            [d2, d3, d1]
+          ];
+
+          for (const [x, y, z] of triples) {
+            const bitXZ = (1 << (x - 1)) | (1 << (z - 1));
+            const bitYZ = (1 << (y - 1)) | (1 << (z - 1));
+            const bitZ = 1 << (z - 1);
+
+            const xzPincers = [];
+            const yzPincers = [];
+            for (const w of bivalue) {
+              if (!IS_PEER[p * 81 + w]) continue;
+              if (cands[w] === bitXZ) xzPincers.push(w);
+              else if (cands[w] === bitYZ) yzPincers.push(w);
+            }
+
+            for (const w1 of xzPincers) {
+              for (const w2 of yzPincers) {
+                if (w1 === w2) continue;
+                for (const t of PEERS[p]) {
+                  if (
+                    t !== w1 &&
+                    t !== w2 &&
+                    board[t] === 0 &&
+                    IS_PEER[t * 81 + w1] &&
+                    IS_PEER[t * 81 + w2] &&
+                    (cands[t] & bitZ)
+                  ) {
+                    cands[t] &= ~bitZ;
+                    if (cands[t] === 0) return -1;
+                    eliminated = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 5A: Swordfish (3x3 Fish on Rows & Columns)
+      function stepSwordfish(board, cands) {
+        let eliminated = false;
+
+        for (let d = 1; d <= 9; d++) {
+          const bit = 1 << (d - 1);
+
+          // Row-based Swordfish
+          const rowCandidates = [];
+          for (let r = 0; r < 9; r++) {
+            let colMask = 0;
+            for (let c = 0; c < 9; c++) {
+              const idx = r * 9 + c;
+              if (board[idx] === 0 && (cands[idx] & bit)) colMask |= 1 << c;
+            }
+            const cnt = popCount(colMask);
+            if (cnt >= 2 && cnt <= 3) rowCandidates.push({ r, colMask });
+          }
+
+          for (let i = 0; i < rowCandidates.length; i++) {
+            for (let j = i + 1; j < rowCandidates.length; j++) {
+              const m12 = rowCandidates[i].colMask | rowCandidates[j].colMask;
+              if (popCount(m12) > 3) continue;
+              for (let k = j + 1; k < rowCandidates.length; k++) {
+                const m123 = m12 | rowCandidates[k].colMask;
+                if (popCount(m123) === 3) {
+                  const r1 = rowCandidates[i].r;
+                  const r2 = rowCandidates[j].r;
+                  const r3 = rowCandidates[k].r;
+                  for (let c = 0; c < 9; c++) {
+                    if (!(m123 & (1 << c))) continue;
+                    for (let r = 0; r < 9; r++) {
+                      if (r === r1 || r === r2 || r === r3) continue;
+                      const idx = r * 9 + c;
+                      if (board[idx] === 0 && (cands[idx] & bit)) {
+                        cands[idx] &= ~bit;
+                        if (cands[idx] === 0) return -1;
+                        eliminated = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Column-based Swordfish
+          const colCandidates = [];
+          for (let c = 0; c < 9; c++) {
+            let rowMask = 0;
+            for (let r = 0; r < 9; r++) {
+              const idx = r * 9 + c;
+              if (board[idx] === 0 && (cands[idx] & bit)) rowMask |= 1 << r;
+            }
+            const cnt = popCount(rowMask);
+            if (cnt >= 2 && cnt <= 3) colCandidates.push({ c, rowMask });
+          }
+
+          for (let i = 0; i < colCandidates.length; i++) {
+            for (let j = i + 1; j < colCandidates.length; j++) {
+              const m12 = colCandidates[i].rowMask | colCandidates[j].rowMask;
+              if (popCount(m12) > 3) continue;
+              for (let k = j + 1; k < colCandidates.length; k++) {
+                const m123 = m12 | colCandidates[k].rowMask;
+                if (popCount(m123) === 3) {
+                  const c1 = colCandidates[i].c;
+                  const c2 = colCandidates[j].c;
+                  const c3 = colCandidates[k].c;
+                  for (let r = 0; r < 9; r++) {
+                    if (!(m123 & (1 << r))) continue;
+                    for (let c = 0; c < 9; c++) {
+                      if (c === c1 || c === c2 || c === c3) continue;
+                      const idx = r * 9 + c;
+                      if (board[idx] === 0 && (cands[idx] & bit)) {
+                        cands[idx] &= ~bit;
+                        if (cands[idx] === 0) return -1;
+                        eliminated = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Tier 5B: XY-Chain (Alternating Inference Chain across Bivalue Cells)
+      function stepXYChain(board, cands) {
+        let eliminated = false;
+        const bivalue = [];
+        for (let i = 0; i < 81; i++) {
+          if (board[i] === 0 && popCount(cands[i]) === 2) {
+            bivalue.push(i);
+          }
+        }
+        if (bivalue.length < 3) return 0;
+
+        // Precompute bivalue adjacency
+        const adj = new Map();
+        for (const u of bivalue) {
+          adj.set(
+            u,
+            bivalue.filter((v) => v !== u && IS_PEER[u * 81 + v])
+          );
+        }
+
+        for (const start of bivalue) {
+          const [dA, dB] = maskToDigits(cands[start]);
+          const startPairs = [
+            { targetBit: 1 << (dA - 1), forcedBit: 1 << (dB - 1) },
+            { targetBit: 1 << (dB - 1), forcedBit: 1 << (dA - 1) }
+          ];
+
+          for (const { targetBit, forcedBit } of startPairs) {
+            // BFS over (cell, forcedBit, depth)
+            const queue = [{ cell: start, onBit: forcedBit, depth: 1 }];
+            const visited = new Set([`${start}:${forcedBit}`]);
+
+            while (queue.length > 0) {
+              const { cell, onBit, depth } = queue.shift();
+              if (depth >= 7) continue;
+
+              for (const nxt of adj.get(cell)) {
+                const nxtMask = cands[nxt];
+                if (!(nxtMask & onBit)) continue;
+                const nextOnBit = nxtMask & ~onBit;
+                if (!nextOnBit) continue;
+
+                const nextDepth = depth + 1;
+                if (nextOnBit === targetBit && nxt !== start && nextDepth >= 3) {
+                  // Either `start` or `nxt` MUST hold targetBit -> eliminate from common peers
+                  for (const t of PEERS[start]) {
+                    if (
+                      t !== nxt &&
+                      board[t] === 0 &&
+                      IS_PEER[t * 81 + nxt] &&
+                      (cands[t] & targetBit)
+                    ) {
+                      cands[t] &= ~targetBit;
+                      if (cands[t] === 0) return -1;
+                      eliminated = true;
+                    }
+                  }
+                }
+
+                const stateKey = `${nxt}:${nextOnBit}`;
+                if (!visited.has(stateKey)) {
+                  visited.add(stateKey);
+                  queue.push({ cell: nxt, onBit: nextOnBit, depth: nextDepth });
+                }
+              }
+            }
+          }
+        }
+
+        return eliminated ? 1 : 0;
+      }
+
+      // Human Logic Grader: Returns { solved, maxTier, hardestTechnique, score }
+      function gradePuzzleLogic(givens) {
+        const board = [...givens];
+        const cands = computeCandidateMasks(board);
+        if (!cands) return { solved: false, maxTier: 99, hardestTechnique: 'Invalid', score: 0 };
+
+        const techniques = [
+          { tier: 1, weight: 10, name: 'Naked Singles', fn: () => stepNakedSingles(board, cands) },
+          { tier: 1, weight: 15, name: 'Hidden Singles', fn: () => stepHiddenSingles(board, cands) },
+          { tier: 2, weight: 35, name: 'Locked Candidates', fn: () => stepLockedCandidates(board, cands) },
+          { tier: 2, weight: 45, name: 'Naked Pairs', fn: () => stepNakedSubsets(board, cands, 2) },
+          { tier: 3, weight: 70, name: 'Hidden Pairs', fn: () => stepHiddenSubsets(board, cands, 2) },
+          { tier: 3, weight: 85, name: 'Naked Triples', fn: () => stepNakedSubsets(board, cands, 3) },
+          { tier: 3, weight: 95, name: 'Hidden Triples', fn: () => stepHiddenSubsets(board, cands, 3) },
+          { tier: 3, weight: 110, name: 'Naked Quads', fn: () => stepNakedSubsets(board, cands, 4) },
+          { tier: 4, weight: 160, name: 'X-Wing', fn: () => stepXWing(board, cands) },
+          { tier: 4, weight: 190, name: 'XY / XYZ-Wing', fn: () => stepXYAndXYZWing(board, cands) },
+          { tier: 5, weight: 260, name: 'Swordfish', fn: () => stepSwordfish(board, cands) },
+          { tier: 5, weight: 320, name: 'XY-Chain Logic', fn: () => stepXYChain(board, cands) }
+        ];
+
+        let maxTier = 1;
+        let hardestTechnique = 'Naked Singles';
+        let score = 0;
+
+        while (board.includes(0)) {
+          let stepped = false;
+          for (const tech of techniques) {
+            const status = tech.fn();
+            if (status === -1) {
+              return { solved: false, maxTier: 99, hardestTechnique: 'Contradiction', score };
+            }
+            if (status === 1) {
+              if (tech.tier >= maxTier) {
+                maxTier = tech.tier;
+                hardestTechnique = tech.name;
+              }
+              score += tech.weight;
+              stepped = true;
+              break; // Always restart from simplest human technique after progress
+            }
+          }
+          if (!stepped) break;
+        }
+
+        const isSolved = !board.includes(0);
+        return {
+          solved: isSolved,
+          maxTier: isSolved ? maxTier : 5,
+          hardestTechnique: isSolved ? hardestTechnique : 'Advanced Chain Logic',
+          score
+        };
+      }
+
+      function shuffledIndices() {
         const indices = Array.from({ length: 81 }, (_, i) => i);
-
         for (let i = indices.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [indices[i], indices[j]] = [indices[j], indices[i]];
         }
+        return indices;
+      }
 
-        let remainingClues = 81;
-        for (const idx of indices) {
-          if (remainingClues <= targetClues) break;
-          const backup = givens[idx];
-          givens[idx] = 0;
+      function generatePuzzle(difficulty) {
+        const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.medium;
+        const startTime = performance.now();
+        const maxBudgetMs = cfg.minTier >= 4 ? 320 : 120;
+        const maxAttempts = cfg.minTier === 5 ? 60 : cfg.minTier === 4 ? 32 : 12;
 
-          const testBoard = [...givens];
-          if (countSolutions(testBoard, 2) !== 1) {
-            givens[idx] = backup;
-          } else {
-            remainingClues--;
+        let bestCandidate = null;
+        let bestDistance = Infinity;
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          if (attempt > 0 && performance.now() - startTime > maxBudgetMs) break;
+
+          const solution = Array(81).fill(0);
+          fillBoardBacktrack(solution);
+
+          const givens = [...solution];
+          let remainingClues = 81;
+          const targetMin = cfg.minClues;
+
+          // For Expert/Extreme, dig using rotational symmetry first to produce cleaner wing/fish patterns
+          const order = shuffledIndices();
+          for (const idx of order) {
+            if (remainingClues <= targetMin) break;
+            if (givens[idx] === 0) continue;
+
+            const mirror = 80 - idx;
+            const usePair = cfg.minTier >= 3 && mirror !== idx && givens[mirror] !== 0 && remainingClues - 2 >= targetMin;
+
+            const b1 = givens[idx];
+            const b2 = usePair ? givens[mirror] : 0;
+            givens[idx] = 0;
+            if (usePair) givens[mirror] = 0;
+
+            if (countSolutions([...givens], 2) !== 1) {
+              givens[idx] = b1;
+              if (usePair) givens[mirror] = b2;
+            } else {
+              remainingClues -= usePair ? 2 : 1;
+            }
+          }
+
+          // Second pass: dig single remaining clues down toward minClues while preserving uniqueness
+          if (remainingClues > targetMin) {
+            for (const idx of shuffledIndices()) {
+              if (remainingClues <= targetMin) break;
+              if (givens[idx] === 0) continue;
+              const backup = givens[idx];
+              givens[idx] = 0;
+              if (countSolutions([...givens], 2) !== 1) {
+                givens[idx] = backup;
+              } else {
+                remainingClues--;
+              }
+            }
+          }
+
+          // If clue count is still above maxClues, retry
+          if (remainingClues > cfg.maxClues && attempt < maxAttempts - 1) continue;
+
+          const grade = gradePuzzleLogic(givens);
+
+          // For Easy/Medium/Hard/Expert, puzzle must be logically solvable without guessing
+          // For Extreme, puzzle must be at least Tier 4+ and NOT solvable by Tier 1-4 alone
+          const tierMatch =
+            difficulty === 'extreme'
+              ? grade.maxTier >= 5
+              : grade.solved && grade.maxTier >= cfg.minTier && grade.maxTier <= cfg.maxTier;
+
+          if (tierMatch) {
+            return {
+              givens,
+              solution,
+              requiredTechnique: grade.hardestTechnique
+            };
+          }
+
+          // If a puzzle is slightly too hard for Expert (Tier 5), try adding 1 clue back to land cleanly on Tier 4
+          if (difficulty === 'expert' && grade.maxTier === 5) {
+            for (const idx of shuffledIndices()) {
+              if (givens[idx] !== 0) continue;
+              givens[idx] = solution[idx];
+              const regrade = gradePuzzleLogic(givens);
+              if (regrade.solved && regrade.maxTier === 4) {
+                return {
+                  givens,
+                  solution,
+                  requiredTechnique: regrade.hardestTechnique
+                };
+              }
+              givens[idx] = 0;
+            }
+          }
+
+          // Track closest match as fallback within budget
+          const targetMidTier = (cfg.minTier + cfg.maxTier) / 2;
+          const dist = Math.abs(grade.maxTier - targetMidTier) * 100 - grade.score * 0.1;
+          if (dist < bestDistance) {
+            bestDistance = dist;
+            bestCandidate = {
+              givens,
+              solution,
+              requiredTechnique: grade.hardestTechnique
+            };
           }
         }
 
-        return { givens, solution };
+        if (bestCandidate) return bestCandidate;
+
+        // Ultimate fallback (guaranteed valid & unique)
+        const solution = Array(81).fill(0);
+        fillBoardBacktrack(solution);
+        const givens = [...solution];
+        let rem = 81;
+        for (const idx of shuffledIndices()) {
+          if (rem <= cfg.minClues) break;
+          const b = givens[idx];
+          givens[idx] = 0;
+          if (countSolutions([...givens], 2) !== 1) givens[idx] = b;
+          else rem--;
+        }
+        const grade = gradePuzzleLogic(givens);
+        return { givens, solution, requiredTechnique: grade.hardestTechnique };
       }
 
       function startTimer() {
@@ -1586,10 +2486,11 @@
       }
 
       function startNewGame(diff = state.difficulty, broadcast = true, mode = state.gameMode) {
-        const { givens, solution } = generatePuzzle(diff);
+        const { givens, solution, requiredTechnique } = generatePuzzle(diff);
         state.gameId = generateGameId();
         state.gameMode = mode;
         state.difficulty = diff;
+        state.requiredTechnique = requiredTechnique || 'Hidden Singles';
         state.givens = givens;
         state.solution = solution;
         state.board = [...givens];
@@ -1615,6 +2516,7 @@
             gameId: state.gameId,
             gameMode: state.gameMode,
             difficulty: state.difficulty,
+            requiredTechnique: state.requiredTechnique,
             givens: state.givens,
             solution: state.solution
           };
@@ -1630,7 +2532,8 @@
 
           const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
           const modeLabel = mode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
-          appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board · ${modeLabel}`);
+          const techHint = ['expert', 'extreme'].includes(diff) ? ` · ${state.requiredTechnique}` : '';
+          appendSystemMessage(`${getSelfName()} started a new ${diffLabel} board${techHint} · ${modeLabel}`);
         }
       }
 
@@ -1693,8 +2596,8 @@
         document.querySelectorAll('.diff-btn').forEach((btn) => {
           const active = btn.dataset.diff === state.difficulty;
           btn.className = active
-            ? 'diff-btn px-2 py-1 text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer'
-            : 'diff-btn px-2 py-1 text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer';
+            ? 'diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition bg-bgCell text-accentSelf shadow-sm cursor-pointer'
+            : 'diff-btn px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition text-textMuted hover:text-textPrimary cursor-pointer';
         });
 
         if (state.gameMode === 'race') {
@@ -1737,18 +2640,8 @@
 
       function hasPeerDuplicate(idx, val) {
         if (!val) return false;
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-
-        for (let i = 0; i < 9; i++) {
-          const rIdx = row * 9 + i;
-          if (rIdx !== idx && state.board[rIdx] === val) return true;
-          const cIdx = i * 9 + col;
-          if (cIdx !== idx && state.board[cIdx] === val) return true;
-          const bIdx = (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3));
-          if (bIdx !== idx && state.board[bIdx] === val) return true;
+        for (const p of PEERS[idx]) {
+          if (state.board[p] === val) return true;
         }
         return false;
       }
@@ -1761,9 +2654,9 @@
         els.winDifficultyLabel.textContent = state.difficulty;
 
         const selIdx = state.selectedCell;
-        const selRow = selIdx !== null ? Math.floor(selIdx / 9) : -1;
-        const selCol = selIdx !== null ? selIdx % 9 : -1;
-        const selBox = selIdx !== null ? Math.floor(selRow / 3) * 3 + Math.floor(selCol / 3) : -1;
+        const selRow = selIdx !== null ? CELL_ROW[selIdx] : -1;
+        const selCol = selIdx !== null ? CELL_COL[selIdx] : -1;
+        const selBox = selIdx !== null ? CELL_BOX[selIdx] : -1;
         const selVal = selIdx !== null ? state.board[selIdx] : 0;
 
         const digitCounts = Array(10).fill(0);
@@ -1772,9 +2665,9 @@
           const cell = cellElements[i];
           const val = state.board[i];
           const isGiven = state.givens[i] !== 0;
-          const row = Math.floor(i / 9);
-          const col = i % 9;
-          const box = Math.floor(row / 3) * 3 + Math.floor(col / 3);
+          const row = CELL_ROW[i];
+          const col = CELL_COL[i];
+          const box = CELL_BOX[i];
 
           if (val >= 1 && val <= 9 && val === state.solution[i]) {
             digitCounts[val]++;
@@ -1866,32 +2759,27 @@
         }
       }
 
-      function pushUndo() {
+      // Single-cell lossless delta undo (prevents overwriting partner's moves in Co-op)
+      function pushUndo(idx, clearedPeerNoteCells = [], clearedDigit = 0) {
         state.undoStack.push({
-          board: [...state.board],
-          notes: state.notes.map((arr) => [...arr])
+          idx,
+          prevVal: state.board[idx],
+          prevNotes: [...(state.notes[idx] || [])],
+          clearedPeerNoteCells,
+          clearedDigit
         });
         if (state.undoStack.length > 60) state.undoStack.shift();
       }
 
       function clearPeerNotesForDigit(idx, num) {
-        const row = Math.floor(idx / 9);
-        const col = idx % 9;
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-
-        for (let i = 0; i < 9; i++) {
-          const targets = [
-            row * 9 + i,
-            i * 9 + col,
-            (boxRow + Math.floor(i / 3)) * 9 + (boxCol + (i % 3))
-          ];
-          for (const t of targets) {
-            if (state.notes[t] && state.notes[t].includes(num)) {
-              state.notes[t] = state.notes[t].filter((n) => n !== num);
-            }
+        const clearedFrom = [];
+        for (const t of PEERS[idx]) {
+          if (state.notes[t] && state.notes[t].includes(num)) {
+            state.notes[t] = state.notes[t].filter((n) => n !== num);
+            clearedFrom.push(t);
           }
         }
+        return clearedFrom;
       }
 
       function inputDigit(num) {
@@ -1899,9 +2787,8 @@
         const idx = state.selectedCell;
         if (state.givens[idx] !== 0) return;
 
-        pushUndo();
-
         if (state.notesMode) {
+          pushUndo(idx);
           if (state.board[idx] !== 0) state.board[idx] = 0;
           const currentNotes = state.notes[idx] || [];
           if (currentNotes.includes(num)) {
@@ -1926,6 +2813,7 @@
 
         // Tapping same digit toggles cell clear
         if (state.board[idx] === num) {
+          pushUndo(idx);
           state.board[idx] = 0;
           renderBoard();
           saveRoomSnapshot();
@@ -1944,14 +2832,25 @@
           return;
         }
 
+        const undoEntry = {
+          idx,
+          prevVal: state.board[idx],
+          prevNotes: [...(state.notes[idx] || [])],
+          clearedPeerNoteCells: [],
+          clearedDigit: num
+        };
+
         state.board[idx] = num;
         state.notes[idx] = [];
 
         if (num !== state.solution[idx]) {
           state.mistakes++;
         } else {
-          clearPeerNotesForDigit(idx, num);
+          undoEntry.clearedPeerNoteCells = clearPeerNotesForDigit(idx, num);
         }
+
+        state.undoStack.push(undoEntry);
+        if (state.undoStack.length > 60) state.undoStack.shift();
 
         renderBoard();
         saveRoomSnapshot();
@@ -1982,7 +2881,7 @@
         if (state.givens[idx] !== 0) return;
         if (state.board[idx] === 0 && (!state.notes[idx] || state.notes[idx].length === 0)) return;
 
-        pushUndo();
+        pushUndo(idx);
         state.board[idx] = 0;
         state.notes[idx] = [];
         renderBoard();
@@ -2004,18 +2903,30 @@
 
       function undoMove() {
         if (state.isSolved || state.undoStack.length === 0) return;
-        const prev = state.undoStack.pop();
-        state.board = prev.board;
-        state.notes = prev.notes;
+        const entry = state.undoStack.pop();
+        if (state.givens[entry.idx] !== 0) return;
+
+        state.board[entry.idx] = entry.prevVal;
+        state.notes[entry.idx] = [...entry.prevNotes];
+
+        if (entry.clearedDigit && Array.isArray(entry.clearedPeerNoteCells)) {
+          for (const peerIdx of entry.clearedPeerNoteCells) {
+            if (state.board[peerIdx] === 0 && !state.notes[peerIdx].includes(entry.clearedDigit)) {
+              state.notes[peerIdx] = [...state.notes[peerIdx], entry.clearedDigit].sort((a, b) => a - b);
+            }
+          }
+        }
+
         renderBoard();
         saveRoomSnapshot();
 
         if (state.gameMode === 'coop') {
           sendP2PMessage({
-            type: 'BOARD_SYNC',
+            type: 'CELL_UPDATE',
             gameId: state.gameId,
-            board: state.board,
-            notes: state.notes,
+            idx: entry.idx,
+            val: state.board[entry.idx],
+            allNotes: state.notes,
             mistakes: state.mistakes
           });
         } else {
@@ -2032,12 +2943,24 @@
         }
         if (targetIdx === -1) return;
 
-        pushUndo();
         const correctNum = state.solution[targetIdx];
+        const prevVal = state.board[targetIdx];
+        const prevNotes = [...(state.notes[targetIdx] || [])];
+
         state.selectedCell = targetIdx;
         state.board[targetIdx] = correctNum;
         state.notes[targetIdx] = [];
-        clearPeerNotesForDigit(targetIdx, correctNum);
+        const clearedPeerNoteCells = clearPeerNotesForDigit(targetIdx, correctNum);
+
+        state.undoStack.push({
+          idx: targetIdx,
+          prevVal,
+          prevNotes,
+          clearedPeerNoteCells,
+          clearedDigit: correctNum
+        });
+        if (state.undoStack.length > 60) state.undoStack.shift();
+
         renderBoard();
         saveRoomSnapshot();
 
@@ -2074,17 +2997,8 @@
         }
       }
 
-      function checkVictory(broadcast = true) {
-        for (let i = 0; i < 81; i++) {
-          if (state.board[i] !== state.solution[i]) return false;
-        }
-
-        state.isSolved = true;
-        stopTimer();
-        saveRoomSnapshot();
-
+      function populateVictoryStats() {
         if (state.gameMode === 'race') {
-          if (broadcast) broadcastRaceProgress();
           if (state.friendFinishedTime === null) {
             els.winEmojiBadge.textContent = '🏆';
             els.winHeading.textContent = `${getSelfName()} Won the Race!`;
@@ -2100,13 +3014,30 @@
           els.winSubtext.innerHTML = `${getSelfName()} &amp; ${getFriendName()} solved the <span class="text-accentSelf font-medium capitalize">${state.difficulty}</span> board together!`;
         }
 
+        els.winDifficultyLabel.textContent = state.difficulty;
         els.winTimeLabel.textContent = formatTime(state.elapsedSeconds);
         els.winMistakesLabel.textContent = String(state.mistakes);
+      }
+
+      function checkVictory(broadcast = true) {
+        if (state.isSolved) return true;
+        for (let i = 0; i < 81; i++) {
+          if (state.board[i] !== state.solution[i]) return false;
+        }
+
+        state.isSolved = true;
+        stopTimer();
+        saveRoomSnapshot();
+
+        if (state.gameMode === 'race' && broadcast) {
+          broadcastRaceProgress();
+        }
+
+        populateVictoryStats();
         els.victoryOverlay.classList.remove('hidden');
         appendSystemMessage(`${getSelfName()} solved the puzzle in ${formatTime(state.elapsedSeconds)}!`);
         return true;
       }
-
       // ---------------------------------------------------------
       // 7. SIDE TEXT CHAT (OPPOSITE SIDES) & FLOATING REACTIONS
       // ---------------------------------------------------------
@@ -2687,6 +3618,7 @@
           gameId: state.gameId,
           gameMode: state.gameMode,
           difficulty: state.difficulty,
+          requiredTechnique: state.requiredTechnique,
           givens: state.givens,
           solution: state.solution,
           board: state.board,
@@ -2805,6 +3737,7 @@
             state.gameId = data.gameId || state.gameId;
             state.gameMode = data.gameMode || 'coop';
             state.difficulty = data.difficulty;
+            state.requiredTechnique = data.requiredTechnique || state.requiredTechnique;
             state.givens = data.givens;
             state.solution = data.solution;
 
@@ -2828,6 +3761,7 @@
             state.elapsedSeconds = data.elapsedSeconds || 0;
             els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
             if (state.isSolved) {
+              populateVictoryStats();
               els.victoryOverlay.classList.remove('hidden');
             } else {
               els.victoryOverlay.classList.add('hidden');
@@ -2847,6 +3781,7 @@
             state.gameId = data.gameId || generateGameId();
             state.gameMode = data.gameMode || 'coop';
             state.difficulty = data.difficulty;
+            state.requiredTechnique = data.requiredTechnique || 'Hidden Singles';
             state.givens = data.givens;
             state.solution = data.solution;
             state.board = [...data.givens];
@@ -2868,7 +3803,10 @@
 
             const capDiff = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
             const modeText = state.gameMode === 'race' ? 'Against (Race)' : 'Together (Co-op)';
-            appendSystemMessage(`${getFriendName()} started a new ${capDiff} board · ${modeText}`);
+            const techHint = ['expert', 'extreme'].includes(state.difficulty) && data.requiredTechnique
+              ? ` · ${data.requiredTechnique}`
+              : '';
+            appendSystemMessage(`${getFriendName()} started a new ${capDiff} board${techHint} · ${modeText}`);
             showToast(`${getFriendName()} started ${capDiff} (${modeText})`, 'friend');
             break;
           }
@@ -3327,6 +4265,7 @@
           state.gameId = existingSnap.gameId;
           state.gameMode = existingSnap.gameMode || 'coop';
           state.difficulty = existingSnap.difficulty || 'medium';
+          state.requiredTechnique = existingSnap.requiredTechnique || 'Hidden Singles';
           state.givens = existingSnap.givens;
           state.solution = existingSnap.solution;
           state.board = existingSnap.board;
@@ -3344,6 +4283,7 @@
           }
           els.timerDisplay.textContent = formatTime(state.elapsedSeconds);
           if (state.isSolved) {
+            populateVictoryStats();
             els.victoryOverlay.classList.remove('hidden');
           } else {
             els.victoryOverlay.classList.add('hidden');
